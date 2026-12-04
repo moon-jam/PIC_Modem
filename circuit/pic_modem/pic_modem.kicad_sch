@@ -4539,7 +4539,286 @@
 			)
 			(embedded_fonts no)
 		)
-	)
+	
+        	(symbol "Comparator:LM393"
+    		(pin_names
+    			(offset 0.127)
+    		)
+    		(exclude_from_sim no)
+    		(in_bom yes)
+    		(on_board yes)
+    		(property "Reference" "U"
+    			(at 3.81 3.81 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property "Value" "LM393"
+    			(at 6.35 -3.81 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property "Footprint" ""
+    			(at 0 0 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    				(hide yes)
+    			)
+    		)
+    		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm393.pdf"
+    			(at 0 0 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    				(hide yes)
+    			)
+    		)
+    		(property "Description" "Low-Power, Low-Offset Voltage, Dual Comparators, DIP-8/SOIC-8/TO-99-8"
+    			(at 0 0 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    				(hide yes)
+    			)
+    		)
+    		(property "ki_locked" ""
+    			(at 0 0 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property "ki_keywords" "cmp open collector"
+    			(at 0 0 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    				(hide yes)
+    			)
+    		)
+    		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* SOP*5.28x5.23mm*P1.27mm* VSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm*"
+    			(at 0 0 0)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    				(hide yes)
+    			)
+    		)
+    		(symbol "LM393_1_1"
+    			(polyline
+    				(pts
+    					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+    				)
+    				(stroke
+    					(width 0.254)
+    					(type default)
+    				)
+    				(fill
+    					(type background)
+    				)
+    			)
+    			(polyline
+    				(pts
+    					(xy 3.302 -0.508) (xy 2.794 -0.508) (xy 3.302 0) (xy 2.794 0.508) (xy 2.286 0) (xy 2.794 -0.508)
+    					(xy 2.286 -0.508)
+    				)
+    				(stroke
+    					(width 0.127)
+    					(type default)
+    				)
+    				(fill
+    					(type none)
+    				)
+    			)
+    			(pin input line
+    				(at -7.62 2.54 0)
+    				(length 2.54)
+    				(name "+"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "3"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    			(pin input line
+    				(at -7.62 -2.54 0)
+    				(length 2.54)
+    				(name "-"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "2"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    			(pin open_collector line
+    				(at 7.62 0 180)
+    				(length 2.54)
+    				(name "~"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "1"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    		)
+    		(symbol "LM393_2_1"
+    			(polyline
+    				(pts
+    					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+    				)
+    				(stroke
+    					(width 0.254)
+    					(type default)
+    				)
+    				(fill
+    					(type background)
+    				)
+    			)
+    			(polyline
+    				(pts
+    					(xy 3.302 -0.508) (xy 2.794 -0.508) (xy 3.302 0) (xy 2.794 0.508) (xy 2.286 0) (xy 2.794 -0.508)
+    					(xy 2.286 -0.508)
+    				)
+    				(stroke
+    					(width 0.127)
+    					(type default)
+    				)
+    				(fill
+    					(type none)
+    				)
+    			)
+    			(pin input line
+    				(at -7.62 2.54 0)
+    				(length 2.54)
+    				(name "+"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "5"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    			(pin input line
+    				(at -7.62 -2.54 0)
+    				(length 2.54)
+    				(name "-"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "6"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    			(pin open_collector line
+    				(at 7.62 0 180)
+    				(length 2.54)
+    				(name "~"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "7"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    		)
+    		(symbol "LM393_3_1"
+    			(pin power_in line
+    				(at -2.54 7.62 270)
+    				(length 3.81)
+    				(name "V+"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "8"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    			(pin power_in line
+    				(at -2.54 -7.62 90)
+    				(length 3.81)
+    				(name "V-"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "4"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    		)
+    		(embedded_fonts no)
+    	)
+  )
 	(rectangle
 		(start 167.64 50.8)
 		(end 259.08 99.06)
@@ -4917,10 +5196,6 @@
 	(no_connect
 		(at 86.36 76.2)
 		(uuid "cb3d035b-a33d-4f70-92dd-b7845e622abd")
-	)
-	(no_connect
-		(at 86.36 86.36)
-		(uuid "d6692cfe-2909-4867-8748-050415e8044d")
 	)
 	(no_connect
 		(at 116.84 116.84)
@@ -11964,6 +12239,2206 @@
 			)
 		)
 	)
+	  (symbol (lib_id "Amplifier_Operational:LM324") (at 81.28 190.5 0) (unit 3)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "689f5e9c-4363-4bec-87a7-df29b40bdb26")
+    (property "Reference" "U2"
+      (at 81.28 184.15 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "LM324"
+      (at 81.28 181.61 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+      (at 80.01 193.04 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2902-n.pdf"
+      (at 82.55 195.58 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Low-Power, Quad-Operational Amplifiers, DIP-14/SOIC-14/SSOP-14"
+      (at 81.28 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "10" (uuid "131f0762-a767-4f74-8c8c-9b868a948732"))
+    (pin "8" (uuid "ce8fd69f-014a-455a-9346-4d583a9aaba1"))
+    (pin "9" (uuid "a8458aa6-975e-4bc9-9da6-eb6981439fd3"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U2")
+          (unit 3)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 48.26 193.04 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "6efdfa12-7588-46be-abba-47f2ea1fccb0")
+    (property "Reference" "R13"
+      (at 48.26 190.5 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "10k"
+      (at 48.26 195.58 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 48.26 193.04 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 48.26 193.04 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 48.26 193.04 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "2050fa11-29c5-4136-9665-2d8fd1405d8d"))
+    (pin "2" (uuid "1ea091fc-d726-4ebd-89b0-35c469802966"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R13")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 73.66 203.2 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "6caeb777-feb0-4e53-869a-3e0780fb95a5")
+    (property "Reference" "R14"
+      (at 73.66 200.66 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "8.2k"
+      (at 73.66 205.74 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 73.66 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 73.66 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 73.66 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "42212bc1-421f-4caa-bcca-9bbaef51be84"))
+    (pin "2" (uuid "eaf07a40-28a7-41c1-9ed3-aa195b9745eb"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R14")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Potentiometer_Small") (at 83.82 203.2 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "4aee0751-ee36-4755-9b20-9cb5ffac1fd6")
+    (property "Reference" "RV2"
+      (at 83.82 206.375 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "10k"
+      (at 83.82 208.915 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"
+      (at 83.82 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 83.82 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Potentiometer"
+      (at 83.82 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "120d0d22-63a4-49ad-ba41-535187a29da4"))
+    (pin "2" (uuid "2f692e50-224b-4329-a83b-5cc772b8be17"))
+    (pin "3" (uuid "8c4fa4cb-81e1-4802-a6cb-4fc08a2c22b8"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "RV2")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Amplifier_Operational:LM324") (at 195.58 187.96 0) (unit 4)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "9fe888b2-49c3-44eb-9c8a-074854ef5198")
+    (property "Reference" "U2"
+      (at 195.58 196.85 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "LM324"
+      (at 195.58 199.39 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+      (at 194.31 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2902-n.pdf"
+      (at 196.85 193.04 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Low-Power, Quad-Operational Amplifiers, DIP-14/SOIC-14/SSOP-14"
+      (at 195.58 187.96 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "12" (uuid "dca5835f-82f6-4823-8691-b43c355f4dac"))
+    (pin "13" (uuid "f8d05e42-2223-4f95-a780-a6831bf935a2"))
+    (pin "14" (uuid "2f3cb921-5694-43c2-9085-155abf795c38"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U2")
+          (unit 4)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 165.1 190.5 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "76f94077-a070-4178-b7f3-1de8f6a8f9d9")
+    (property "Reference" "R15"
+      (at 165.1 187.96 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "27k"
+      (at 165.1 193.04 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 165.1 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 165.1 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 165.1 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "d9700dc0-0745-472e-8ba9-845e1dc1e650"))
+    (pin "2" (uuid "2748c5a1-e599-4dda-b5dd-c4257812c042"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R15")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:C_Small") (at 180.34 190.5 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "b6c11aa5-00df-4b85-82b0-f8685bd1eb68")
+    (property "Reference" "C16"
+      (at 180.34 186.69 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "10n"
+      (at 180.34 194.31 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+      (at 180.34 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 180.34 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Unpolarized capacitor, small symbol"
+      (at 180.34 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "84ff2dc3-90bb-4217-81c3-5098c439059d"))
+    (pin "2" (uuid "7378901e-d651-482c-9c87-ca4b2f681963"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "C16")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 172.72 195.58 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "6d2bcf59-79ff-46d6-9113-c11d2f22d7d3")
+    (property "Reference" "R17"
+      (at 173.99 194.945 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "1.5k"
+      (at 173.99 197.485 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 172.72 195.58 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 172.72 195.58 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 172.72 195.58 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "eddd5b19-58dd-4882-bed8-42c92ffaff4e"))
+    (pin "2" (uuid "fbdd3a1b-71ad-4e94-b021-104c95d2a28e"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R17")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:C_Small") (at 190.5 180.34 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "ab77a77d-4474-48ef-9037-2b109ddba24c")
+    (property "Reference" "C15"
+      (at 190.5 175.26 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "10n"
+      (at 190.5 177.8 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+      (at 190.5 180.34 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 190.5 180.34 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Unpolarized capacitor, small symbol"
+      (at 190.5 180.34 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "746df6b8-5379-461e-81f5-3c1f02a5ec70"))
+    (pin "2" (uuid "c30290fa-e01b-4cc0-8ce8-27d9d5da51b6"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "C15")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 195.58 205.74 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "71e06b28-b3d4-46da-9905-40d40f01af69")
+    (property "Reference" "R16"
+      (at 195.58 203.2 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "56k"
+      (at 195.58 208.28 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 195.58 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 195.58 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 195.58 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "bb48b470-fd0e-4cf8-a7fc-b0f7fe8f2f4c"))
+    (pin "2" (uuid "4430f8f9-a8b3-4cf2-9aca-d4dc24e2415f"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R16")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Amplifier_Operational:LM324") (at 246.38 187.96 0) (unit 2)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "aacd162a-0c22-4380-878f-56732bc5f5a2")
+    (property "Reference" "U3"
+      (at 246.38 196.85 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "LM324"
+      (at 246.38 199.39 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+      (at 245.11 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2902-n.pdf"
+      (at 247.65 193.04 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Low-Power, Quad-Operational Amplifiers, DIP-14/SOIC-14/SSOP-14"
+      (at 246.38 187.96 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "5" (uuid "03df9e8f-9eb1-4c65-8197-35a52a3f3bda"))
+    (pin "6" (uuid "8b841b31-805f-419f-a5d8-4f31d597d4ee"))
+    (pin "7" (uuid "25570d57-0497-4ade-8785-6349db9e805b"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U3")
+          (unit 2)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 215.9 190.5 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "401494ec-3897-4cce-ad42-d43974fe20f6")
+    (property "Reference" "R18"
+      (at 215.9 187.96 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "27k"
+      (at 215.9 193.04 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 215.9 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 215.9 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 215.9 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "6e8d7365-a493-4f50-a0e3-33578fa68709"))
+    (pin "2" (uuid "8d6928de-322e-41f5-afcd-44e59c44282e"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R18")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:C_Small") (at 231.14 190.5 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "5957eb3c-a524-4c12-b81c-3593b5ddf68c")
+    (property "Reference" "C18"
+      (at 231.14 186.69 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "10n"
+      (at 231.14 194.31 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+      (at 231.14 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 231.14 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Unpolarized capacitor, small symbol"
+      (at 231.14 190.5 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "682c4e5c-0304-4996-89dc-8e2b7b70cc02"))
+    (pin "2" (uuid "49d29f10-ead0-44bb-9976-105acd2bbd85"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "C18")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 223.52 195.58 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "16322f68-6c09-41ad-9d11-fa73e57145cd")
+    (property "Reference" "R20"
+      (at 224.79 194.945 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "1.5k"
+      (at 224.79 197.485 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 223.52 195.58 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 223.52 195.58 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 223.52 195.58 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "4f3a51ce-fd64-4f26-ae80-64bcf3ed36d0"))
+    (pin "2" (uuid "4cd5e6cd-c4b1-4e18-8b04-3811ca917d73"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R20")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:C_Small") (at 241.3 180.34 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "1bb325d5-7a4b-4d23-adc6-be4fe00dbe44")
+    (property "Reference" "C17"
+      (at 241.3 175.26 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "10n"
+      (at 241.3 177.8 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+      (at 241.3 180.34 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 241.3 180.34 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Unpolarized capacitor, small symbol"
+      (at 241.3 180.34 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "e388c7ff-8411-4453-bf44-1feb11fd6559"))
+    (pin "2" (uuid "2a1e1b70-9f97-498b-a32f-abd542ac94d9"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "C17")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 246.38 205.74 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "e4680210-2e79-46f7-8d2a-3d6a59cc6358")
+    (property "Reference" "R19"
+      (at 246.38 203.2 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "56k"
+      (at 246.38 208.28 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 246.38 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 246.38 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 246.38 203.2 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "d145f7b0-1ebd-46ef-bcaa-073bcf07bbf0"))
+    (pin "2" (uuid "fb1f02be-fa92-465f-99d6-e9cdecebc516"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R19")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Comparator:LM393") (at 71.12 256.54 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "8d99cc35-d256-4dae-b5ae-224a6fb555a3")
+    (property "Reference" "U4"
+      (at 71.12 264.16 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Value" "LM393"
+      (at 71.12 266.7 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Footprint" "Package_DIP:DIP-8_W7.62mm"
+      (at 71.12 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm393.pdf"
+      (at 71.12 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Description" "Low-Power, Low-Offset Voltage, Dual Comparators, DIP-8/SOIC-8/TO-99-8"
+      (at 71.12 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (pin "1" (uuid "3a775269-54eb-4b60-bc63-f680c0828780"))
+    (pin "2" (uuid "62912d5f-8a5e-474c-83ae-b592ba46a4c8"))
+    (pin "3" (uuid "bd99115b-abd3-44ff-89bf-ecae0f5d0fc7"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U4")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Comparator:LM393") (at 256.54 259.08 0) (unit 2)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "86e42df6-02a2-40ed-a6a4-cbea675c7477")
+    (property "Reference" "U4"
+      (at 256.54 252.73 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Value" "LM393"
+      (at 256.54 250.19 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Footprint" "Package_DIP:DIP-8_W7.62mm"
+      (at 256.54 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm393.pdf"
+      (at 256.54 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Description" "Low-Power, Low-Offset Voltage, Dual Comparators, DIP-8/SOIC-8/TO-99-8"
+      (at 256.54 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (pin "5" (uuid "63366e60-b516-483f-8bd7-04241a3ad9ed"))
+    (pin "6" (uuid "8382fba3-164d-4b87-8e0d-dc8b91b97175"))
+    (pin "7" (uuid "fd9b93dd-28f9-41bd-8c81-b3882f1d1ae0"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U4")
+          (unit 2)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Comparator:LM393") (at 109.22 256.54 0) (unit 3)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "5c306838-b554-47a0-8283-c843b037ce80")
+    (property "Reference" "U4"
+      (at 111.76 255.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Value" "LM393"
+      (at 111.76 257.81 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Footprint" "Package_DIP:DIP-8_W7.62mm"
+      (at 109.22 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm393.pdf"
+      (at 109.22 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (property "Description" "Low-Power, Low-Offset Voltage, Dual Comparators, DIP-8/SOIC-8/TO-99-8"
+      (at 109.22 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    )
+    (pin "4" (uuid "bc9114c4-0929-4c5a-a768-b0ea5a3ec33c"))
+    (pin "8" (uuid "c0ceb2ab-4fce-43bc-8872-4c517709f46f"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U4")
+          (unit 3)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:C_Small") (at 124.46 256.54 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "b44c6bae-e878-409e-ac33-4b2ef4a278b6")
+    (property "Reference" "C14"
+      (at 125.73 255.905 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "100n"
+      (at 125.73 258.445 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+      (at 124.46 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 124.46 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Unpolarized capacitor, small symbol"
+      (at 124.46 256.54 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "3e37b0e4-adb6-4546-a2c1-1e7a4a78d5b9"))
+    (pin "2" (uuid "278c44a9-fe4c-4310-ab4b-014bd442696a"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "C14")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 53.34 254 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "31c094ef-825a-4cf5-8f86-e6c0ef98f3b5")
+    (property "Reference" "R21"
+      (at 53.34 248.92 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "10k"
+      (at 53.34 251.46 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 53.34 254 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 53.34 254 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 53.34 254 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "c0e018e8-77be-4360-a4f0-2f8698c7e099"))
+    (pin "2" (uuid "7cd72bd8-f47b-47d6-8922-dd213bff594b"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R21")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 71.12 246.38 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "abacdce1-6bad-44b8-9b5a-7ff608de7f50")
+    (property "Reference" "R22"
+      (at 71.12 243.84 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "470k"
+      (at 71.12 248.92 90)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 71.12 246.38 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 71.12 246.38 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 71.12 246.38 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "21b382c2-c8b8-4ed0-81d8-48aed1cfd153"))
+    (pin "2" (uuid "eafe95e6-0c45-45fb-89b5-b1daacb5f798"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R22")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Device:R_Small") (at 86.36 251.46 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "bfe268ed-9c3a-4f39-8cc7-39fb7e5a2bc8")
+    (property "Reference" "R23"
+      (at 87.63 250.825 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.016 1.016)
+					)
+				)
+    )
+    (property "Value" "10k"
+      (at 87.63 253.365 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (justify left)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+      (at 86.36 251.46 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 86.36 251.46 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Resistor, small symbol"
+      (at 86.36 251.46 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "2871f6e6-4220-4aa3-a642-68125d7ef4a6"))
+    (pin "2" (uuid "57189404-fc17-4662-b11a-4735ced5f5fd"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "R23")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Amplifier_Operational:LM324") (at 175.26 259.08 0) (unit 3)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "019b4b22-3da2-4258-9ca2-a3ed4385b003")
+    (property "Reference" "U3"
+      (at 175.26 252.73 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "LM324"
+      (at 175.26 250.19 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+      (at 173.99 261.62 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2902-n.pdf"
+      (at 176.53 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Low-Power, Quad-Operational Amplifiers, DIP-14/SOIC-14/SSOP-14"
+      (at 175.26 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "10" (uuid "0d9f98e1-2a1d-497d-843d-54ab7881deff"))
+    (pin "8" (uuid "9d1b1725-3f1c-47ea-8c37-65f555fe5e7c"))
+    (pin "9" (uuid "d66c0482-25b8-4a42-974a-c2ccbe78c9bb"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U3")
+          (unit 3)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "Amplifier_Operational:LM324") (at 215.9 259.08 0) (unit 4)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "a0530f26-ea8f-45c9-a33f-c6e5b797fef7")
+    (property "Reference" "U3"
+      (at 215.9 252.73 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "LM324"
+      (at 215.9 250.19 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+      (at 214.63 261.62 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm2902-n.pdf"
+      (at 217.17 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Low-Power, Quad-Operational Amplifiers, DIP-14/SOIC-14/SSOP-14"
+      (at 215.9 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "12" (uuid "9e45e2d0-0e11-4b30-884d-1d8715fb8553"))
+    (pin "13" (uuid "9740b006-99b8-44fc-851e-457177d2727d"))
+    (pin "14" (uuid "bcd64886-642b-4921-9677-8275f141f95c"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "U3")
+          (unit 4)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "power:+5V") (at 86.36 248.92 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "b50c76d4-9434-4a8c-8f76-cc1a224876ab")
+    (property "Reference" "#PWR034"
+      (at 86.36 248.92 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (hide yes)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "+5V"
+      (at 86.36 245.11 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" ""
+      (at 86.36 248.92 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 86.36 248.92 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Power symbol creates a global label with name \"+5V\""
+      (at 86.36 248.92 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "b4bca6e2-2c27-4297-ae7f-af558ad5f7fd"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "#PWR034")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "power:+5V") (at 106.68 248.92 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "e63305ca-4865-4283-8cc4-b5bd9f37de72")
+    (property "Reference" "#PWR035"
+      (at 106.68 248.92 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (hide yes)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "+5V"
+      (at 106.68 245.11 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" ""
+      (at 106.68 248.92 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 106.68 248.92 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Power symbol creates a global label with name \"+5V\""
+      (at 106.68 248.92 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "89ee45ff-de86-4cdb-b082-30f43e920104"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "#PWR035")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "power:GND") (at 106.68 264.16 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "e440e2e2-0a35-43ff-bd6a-fe7f7cba363d")
+    (property "Reference" "#PWR036"
+      (at 106.68 264.16 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (hide yes)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "GND"
+      (at 106.68 267.97 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" ""
+      (at 106.68 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 106.68 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+      (at 106.68 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "4d6e023f-e3e7-485b-8144-4396c0e3cbcc"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "#PWR036")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "power:+5V") (at 124.46 254 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "591c533e-8815-4757-94f3-fac8fca42e21")
+    (property "Reference" "#PWR037"
+      (at 124.46 254 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (hide yes)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "+5V"
+      (at 124.46 250.19 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" ""
+      (at 124.46 254 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 124.46 254 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Power symbol creates a global label with name \"+5V\""
+      (at 124.46 254 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "d5baaca0-9e57-4b33-8689-d1c29c524cff"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "#PWR037")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "power:GND") (at 124.46 259.08 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "22e35199-43cd-462a-adfd-1475668b3545")
+    (property "Reference" "#PWR038"
+      (at 124.46 259.08 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (hide yes)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "GND"
+      (at 124.46 262.89 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" ""
+      (at 124.46 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 124.46 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+      (at 124.46 259.08 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "31fdd898-452c-4ace-accc-e2dc83ac4bef"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "#PWR038")
+          (unit 1)
+        )
+      )
+    )
+  )
+    (symbol (lib_id "power:GND") (at 246.38 264.16 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "1d629601-2359-4f59-8586-0ee25352d719")
+    (property "Reference" "#PWR039"
+      (at 246.38 264.16 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects (hide yes)
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Value" "GND"
+      (at 246.38 267.97 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Footprint" ""
+      (at 246.38 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Datasheet" ""
+      (at 246.38 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+      (at 246.38 264.16 0)
+      (hide yes)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+    )
+    (pin "1" (uuid "9b8db868-7fbf-4f8c-900b-79d772ea2bc6"))
+    (instances
+      (project "pic_modem"
+        (path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
+          (reference "#PWR039")
+          (unit 1)
+        )
+      )
+    )
+  )
+  	(wire (pts (xy 86.36 86.36) (xy 81.28 86.36)) (stroke (width 0) (type default)) (uuid "25b184dd-6ec2-40f6-b6b5-5d178791a5fc"))
+	(label "RX_FILT" (at 81.28 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "00138b78-c7bf-4bd8-a2d7-4353da53e08e"))
+	(wire (pts (xy 58.42 187.96) (xy 73.66 187.96)) (stroke (width 0) (type default)) (uuid "afa69e16-9b56-4600-987d-4cc7b7a84f10"))
+	(label "LINE_A" (at 58.42 187.96 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "138608c1-ffa2-4b4e-ab9b-66f45d1caf78"))
+	(wire (pts (xy 43.18 193.04) (xy 45.72 193.04)) (stroke (width 0) (type default)) (uuid "8a58b4b7-65e2-4f35-b6f7-6245f3222f25"))
+	(label "TX_OUT" (at 43.18 193.04 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "bc7c81e2-0ff3-433e-afd2-a6973a21193b"))
+	(wire (pts (xy 50.8 193.04) (xy 68.58 193.04)) (stroke (width 0) (type default)) (uuid "7b71ccfd-b708-4a8e-8b6c-7cc80d59f3fe"))
+	(wire (pts (xy 68.58 193.04) (xy 73.66 193.04)) (stroke (width 0) (type default)) (uuid "60c557db-9e2e-428a-b9f3-18854b670c1e"))
+	(junction (at 68.58 193.04) (diameter 0) (color 0 0 0 0) (uuid "2e29fbc7-7605-42db-8629-6b0093c3a3f4"))
+	(wire (pts (xy 68.58 193.04) (xy 68.58 203.2)) (stroke (width 0) (type default)) (uuid "3816bd3f-7ab1-4756-9a3b-75cb7ea40093"))
+	(wire (pts (xy 68.58 203.2) (xy 71.12 203.2)) (stroke (width 0) (type default)) (uuid "c7fd23ae-4fdd-4db5-86ad-2ddcba796f53"))
+	(wire (pts (xy 76.2 203.2) (xy 81.28 203.2)) (stroke (width 0) (type default)) (uuid "95d209a8-8063-4e1b-b23a-0e76fa9c2087"))
+	(wire (pts (xy 83.82 200.66) (xy 83.82 198.12)) (stroke (width 0) (type default)) (uuid "7b8eb293-ebc6-466e-ba36-04f58d2a34c0"))
+	(wire (pts (xy 83.82 198.12) (xy 88.9 198.12)) (stroke (width 0) (type default)) (uuid "c08971df-79dc-41ef-b416-298d1029ea51"))
+	(wire (pts (xy 88.9 198.12) (xy 88.9 203.2)) (stroke (width 0) (type default)) (uuid "8f25020d-e4e2-4f2e-97f9-98c132282173"))
+	(wire (pts (xy 86.36 203.2) (xy 88.9 203.2)) (stroke (width 0) (type default)) (uuid "27c992f3-df5c-44e1-be2e-75e4f10a838b"))
+	(wire (pts (xy 88.9 203.2) (xy 93.98 203.2)) (stroke (width 0) (type default)) (uuid "8687f030-15ff-4a63-8385-0254f908fcb9"))
+	(wire (pts (xy 93.98 203.2) (xy 93.98 190.5)) (stroke (width 0) (type default)) (uuid "33e520d0-c591-4b10-9ce4-e85bd7e54c19"))
+	(junction (at 88.9 203.2) (diameter 0) (color 0 0 0 0) (uuid "583e9a33-ebc6-40a5-a0b1-484cdb12abba"))
+	(wire (pts (xy 88.9 190.5) (xy 93.98 190.5)) (stroke (width 0) (type default)) (uuid "1c4f0d26-1372-4cb5-9e79-849731817621"))
+	(wire (pts (xy 93.98 190.5) (xy 101.6 190.5)) (stroke (width 0) (type default)) (uuid "0cecf74e-60ae-4f77-ab0d-31314195aa6c"))
+	(junction (at 93.98 190.5) (diameter 0) (color 0 0 0 0) (uuid "75bac11a-c975-40d9-8e9d-6c66de5e9948"))
+	(label "HYB_OUT" (at 101.6 190.5 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f23ad834-9594-4382-8464-dbcd7dc49cb2"))
+	(rectangle (start 25.4 167.64) (end 137.16 231.14) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "0bc4a797-8098-4ceb-8950-f84ca5d925ba"))
+	(text "Hybrid" (exclude_from_sim no) (at 27.94 175.26 0) (effects (font (size 3 3)) (justify left bottom)) (uuid "72739b4f-cb63-4b35-b5f1-0dc04388bf06"))
+	(text "LINE_A = RX + k x TX_OUT, k = 0.49 to 0.59 (depends on T1 winding DCR)\nHYB_OUT = (1 + G) LINE_A - G x TX_OUT, G = (R14 + RV2) / R13\nTX cancels when G = k / (1 - k) = 0.97 to 1.41\nR14 + RV2 = 8.2k to 18.2k covers k = 0.45 to 0.65. Adjust RV2 for minimum TX at HYB_OUT\nRV2 1 % off: TX left at -45 dB. Untrimmed worst case: -28 dB after the RX filter\nRX gain 1 + G = 2.0 to 2.4, so HYB_OUT ≈ 1.4 Vpp (1.8 to 3.2 V)" (exclude_from_sim no) (at 27.94 213.36 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "c3d7d29c-8dc8-4b25-80ac-6d3403d7c46a"))
+	(wire (pts (xy 157.48 190.5) (xy 162.56 190.5)) (stroke (width 0) (type default)) (uuid "7df7bde3-397b-4fa4-9d05-2246dccbaecf"))
+	(label "HYB_OUT" (at 157.48 190.5 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "9f5b1378-87ff-466c-98a0-1181a8ecd82d"))
+	(wire (pts (xy 167.64 190.5) (xy 172.72 190.5)) (stroke (width 0) (type default)) (uuid "deaa4a66-3c48-4201-b9a6-3b37d6b257d6"))
+	(wire (pts (xy 172.72 190.5) (xy 177.8 190.5)) (stroke (width 0) (type default)) (uuid "0d4d6088-19c3-4598-ab0c-8695d27baf87"))
+	(junction (at 172.72 190.5) (diameter 0) (color 0 0 0 0) (uuid "603b5412-d857-4596-a492-d4b25a6ed8b5"))
+	(wire (pts (xy 172.72 190.5) (xy 172.72 193.04)) (stroke (width 0) (type default)) (uuid "66c04f92-9df0-48d7-84b2-0d864703b988"))
+	(wire (pts (xy 172.72 198.12) (xy 172.72 200.66)) (stroke (width 0) (type default)) (uuid "6b4cefeb-5a59-4c90-ab97-373208cb8b86"))
+	(label "VREF" (at 172.72 200.66 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "c1823787-f9e0-4dbd-8e6b-702cf1d23593"))
+	(wire (pts (xy 172.72 190.5) (xy 172.72 180.34)) (stroke (width 0) (type default)) (uuid "036dc582-a5cc-40f7-8b42-effb7025d922"))
+	(wire (pts (xy 172.72 180.34) (xy 187.96 180.34)) (stroke (width 0) (type default)) (uuid "737f378d-38a6-44fc-ae80-c935f8afd92f"))
+	(wire (pts (xy 193.04 180.34) (xy 205.74 180.34)) (stroke (width 0) (type default)) (uuid "0c626dbd-88d4-4c6f-b627-fca66b974e6e"))
+	(wire (pts (xy 205.74 180.34) (xy 205.74 187.96)) (stroke (width 0) (type default)) (uuid "802b68a9-9b6c-4e75-9acd-ef0376c28988"))
+	(wire (pts (xy 182.88 190.5) (xy 185.42 190.5)) (stroke (width 0) (type default)) (uuid "e386d5de-d132-4968-8180-5d4d7fe0418a"))
+	(wire (pts (xy 185.42 190.5) (xy 187.96 190.5)) (stroke (width 0) (type default)) (uuid "5a7ceec9-0f2c-4148-a829-87c7f4106da2"))
+	(junction (at 185.42 190.5) (diameter 0) (color 0 0 0 0) (uuid "eba42bf6-07f6-43f0-83fa-f978cad4d981"))
+	(wire (pts (xy 185.42 190.5) (xy 185.42 205.74)) (stroke (width 0) (type default)) (uuid "3a1a3bd0-d748-42eb-b866-37c4f9338b52"))
+	(wire (pts (xy 185.42 205.74) (xy 193.04 205.74)) (stroke (width 0) (type default)) (uuid "a4a3c282-ddeb-48fd-9900-5c51432d8fb8"))
+	(wire (pts (xy 198.12 205.74) (xy 205.74 205.74)) (stroke (width 0) (type default)) (uuid "2e7033f6-96a2-4d48-84d8-ac9ae10f60d5"))
+	(wire (pts (xy 205.74 205.74) (xy 205.74 187.96)) (stroke (width 0) (type default)) (uuid "c693ec28-7a69-4204-85e7-5fd474cb3173"))
+	(wire (pts (xy 187.96 185.42) (xy 185.42 185.42)) (stroke (width 0) (type default)) (uuid "e091e0b6-e625-4a92-93e2-9291653f473b"))
+	(label "VREF" (at 185.42 185.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "2d991ca1-cf06-4435-ad86-362f6aac65ef"))
+	(wire (pts (xy 203.2 187.96) (xy 205.74 187.96)) (stroke (width 0) (type default)) (uuid "a3c07ed9-f158-4c47-89da-ee61336f876a"))
+	(junction (at 205.74 187.96) (diameter 0) (color 0 0 0 0) (uuid "1437185f-826a-479b-a8f8-4893eaf995f4"))
+	(wire (pts (xy 218.44 190.5) (xy 223.52 190.5)) (stroke (width 0) (type default)) (uuid "8289f034-83b4-46e3-835a-0e98c43519ab"))
+	(wire (pts (xy 223.52 190.5) (xy 228.6 190.5)) (stroke (width 0) (type default)) (uuid "dac90d35-183b-4d51-bbca-2a593a8d05ed"))
+	(junction (at 223.52 190.5) (diameter 0) (color 0 0 0 0) (uuid "37674887-4eac-41fd-92e5-76a23fe71262"))
+	(wire (pts (xy 223.52 190.5) (xy 223.52 193.04)) (stroke (width 0) (type default)) (uuid "b7c25a00-85de-4355-9bf0-abf30ba880d2"))
+	(wire (pts (xy 223.52 198.12) (xy 223.52 200.66)) (stroke (width 0) (type default)) (uuid "d480487c-8322-4bb5-89cc-8974405bb012"))
+	(label "VREF" (at 223.52 200.66 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "6d778d5f-a7e1-479e-aee0-435d34a68f62"))
+	(wire (pts (xy 223.52 190.5) (xy 223.52 180.34)) (stroke (width 0) (type default)) (uuid "7cedb7fb-64b2-41e1-bff7-8afec4b7b9cf"))
+	(wire (pts (xy 223.52 180.34) (xy 238.76 180.34)) (stroke (width 0) (type default)) (uuid "9db52c16-5809-4975-83da-5dda5a6cd41a"))
+	(wire (pts (xy 243.84 180.34) (xy 256.54 180.34)) (stroke (width 0) (type default)) (uuid "2fd4ccd9-4b71-4791-92b5-4ced31f97cf0"))
+	(wire (pts (xy 256.54 180.34) (xy 256.54 187.96)) (stroke (width 0) (type default)) (uuid "9cac35e8-d851-4815-b625-8a0f91ec6b15"))
+	(wire (pts (xy 233.68 190.5) (xy 236.22 190.5)) (stroke (width 0) (type default)) (uuid "d13be9a6-af6b-4d76-b8a3-f81c1275e5f1"))
+	(wire (pts (xy 236.22 190.5) (xy 238.76 190.5)) (stroke (width 0) (type default)) (uuid "024ed98f-9bc7-4bef-80d8-9581f2276b69"))
+	(junction (at 236.22 190.5) (diameter 0) (color 0 0 0 0) (uuid "9d66c0fd-fe0b-4085-b381-29046692e068"))
+	(wire (pts (xy 236.22 190.5) (xy 236.22 205.74)) (stroke (width 0) (type default)) (uuid "08434438-5901-47d2-8056-a6be5cbaf4f1"))
+	(wire (pts (xy 236.22 205.74) (xy 243.84 205.74)) (stroke (width 0) (type default)) (uuid "8c4549e8-2f2b-4b56-b7ea-0870e911e45c"))
+	(wire (pts (xy 248.92 205.74) (xy 256.54 205.74)) (stroke (width 0) (type default)) (uuid "e6c9fe57-03f5-4c07-8d38-7b9034fc4dbe"))
+	(wire (pts (xy 256.54 205.74) (xy 256.54 187.96)) (stroke (width 0) (type default)) (uuid "b98bc0b6-72eb-4f48-adff-2eb5919f032a"))
+	(wire (pts (xy 238.76 185.42) (xy 236.22 185.42)) (stroke (width 0) (type default)) (uuid "043ab0eb-56f3-4a71-a25a-84873180bd9b"))
+	(label "VREF" (at 236.22 185.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "6ac665c0-7f65-4c5a-ac1a-e5ee1f455dd2"))
+	(wire (pts (xy 254.0 187.96) (xy 256.54 187.96)) (stroke (width 0) (type default)) (uuid "d2e5895d-8e6d-4bc2-9c00-52ba1ec906e6"))
+	(junction (at 256.54 187.96) (diameter 0) (color 0 0 0 0) (uuid "f252cabc-9db0-4814-8c74-4dcdf8914617"))
+	(wire (pts (xy 205.74 187.96) (xy 210.82 187.96)) (stroke (width 0) (type default)) (uuid "c77ace56-a511-470f-b056-ce8ffb1d132f"))
+	(wire (pts (xy 210.82 187.96) (xy 210.82 190.5)) (stroke (width 0) (type default)) (uuid "c30279ca-6e63-4cfe-bfe8-67b18af5582d"))
+	(wire (pts (xy 210.82 190.5) (xy 213.36 190.5)) (stroke (width 0) (type default)) (uuid "f22969bc-206b-40f8-abc5-b5490bc9770a"))
+	(wire (pts (xy 256.54 187.96) (xy 264.16 187.96)) (stroke (width 0) (type default)) (uuid "7403a3b2-016a-4ed6-bcff-de743fcd3fcb"))
+	(label "RX_FILT" (at 264.16 187.96 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "790eacfc-f11c-4c70-ac04-09ff4475a108"))
+	(rectangle (start 142.24 167.64) (end 287.02 231.14) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "ada77582-05a5-429a-9aae-ceccf91ec277"))
+	(text "RX filter" (exclude_from_sim no) (at 144.78 175.26 0) (effects (font (size 3 3)) (justify left bottom)) (uuid "b258da30-7204-4e67-ab71-330cb9f36930"))
+	(text "Two MFB band-pass stages: R1 = 27k (R15, R18), R2 = 56k (R16, R19), R3 = 1.5k (R17, R20), C = 10n\nf0 = sqrt((R1 + R3) / (R1 x R2 x R3)) / (2π C) = 1784 Hz, Q = π f0 R2 C = 3.1, gain = R2 / (2 R1) = 1.04\nBoth stages with LM324 GBW 1 MHz: 1650 Hz -1.0 dB, 1850 Hz 0 dB\n980 Hz -24 dB, 1180 Hz -17 dB, 3 kHz -22 dB, so our own TX and line noise are cut\nRX_FILT ≈ 1.2 Vpp to the comparator, and to RA0 (AN0) for a later ADC demodulator" (exclude_from_sim no) (at 144.78 213.36 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "35dfe779-0a62-4b56-9117-a7360395270a"))
+	(wire (pts (xy 45.72 254) (xy 50.8 254)) (stroke (width 0) (type default)) (uuid "31b3032b-8fbf-47f3-ad5f-106eea2995a0"))
+	(label "RX_FILT" (at 45.72 254 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "b9419a6f-eb38-46f7-bdeb-930dec00a1a2"))
+	(wire (pts (xy 55.88 254) (xy 60.96 254)) (stroke (width 0) (type default)) (uuid "48626d95-e9a0-4f9d-8fda-26621d46423c"))
+	(wire (pts (xy 60.96 254) (xy 63.5 254)) (stroke (width 0) (type default)) (uuid "ad863377-1a1e-4bb8-87be-6c7d14183ba1"))
+	(junction (at 60.96 254) (diameter 0) (color 0 0 0 0) (uuid "4bc095aa-1fea-4232-a59d-ae37c3b895b9"))
+	(wire (pts (xy 60.96 254) (xy 60.96 246.38)) (stroke (width 0) (type default)) (uuid "cbf42fb8-9bef-4459-9dab-094a99f3703c"))
+	(wire (pts (xy 60.96 246.38) (xy 68.58 246.38)) (stroke (width 0) (type default)) (uuid "091082e9-b5dd-419a-ac6f-1616fccde0c8"))
+	(wire (pts (xy 73.66 246.38) (xy 81.28 246.38)) (stroke (width 0) (type default)) (uuid "05570fba-a3eb-49a8-b166-ecfd81ee9374"))
+	(wire (pts (xy 81.28 246.38) (xy 81.28 256.54)) (stroke (width 0) (type default)) (uuid "c8b2a832-a0e9-4570-8ded-e2b115c73158"))
+	(wire (pts (xy 78.74 256.54) (xy 81.28 256.54)) (stroke (width 0) (type default)) (uuid "e4819be2-3176-4ece-9e2b-906ceed457e7"))
+	(wire (pts (xy 81.28 256.54) (xy 86.36 256.54)) (stroke (width 0) (type default)) (uuid "c642bfdc-01e2-42c3-b6dd-609b6792bd7a"))
+	(wire (pts (xy 86.36 256.54) (xy 91.44 256.54)) (stroke (width 0) (type default)) (uuid "354644d1-4b87-4600-a81b-6e22d3b0003d"))
+	(junction (at 81.28 256.54) (diameter 0) (color 0 0 0 0) (uuid "6190a808-3f85-4177-800b-4e52aa3765d9"))
+	(junction (at 86.36 256.54) (diameter 0) (color 0 0 0 0) (uuid "0cfa0b79-1b9a-47a0-b658-8c4091806282"))
+	(wire (pts (xy 86.36 254) (xy 86.36 256.54)) (stroke (width 0) (type default)) (uuid "ea28f45c-0afe-40aa-8753-e97d45d11fe1"))
+	(label "RX_CMP" (at 91.44 256.54 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "94dd9fd7-05c4-4d85-a9ee-7d00a9aca98a"))
+	(wire (pts (xy 58.42 259.08) (xy 63.5 259.08)) (stroke (width 0) (type default)) (uuid "0b735710-19a2-4b6f-859b-522055e67cd3"))
+	(label "VREF" (at 58.42 259.08 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "f3a3cc7e-338b-4310-b596-bc44b4521d81"))
+	(rectangle (start 25.4 236.22) (end 137.16 284.48) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "1c58fd7f-6c04-4853-a288-d2f5a0491218"))
+	(text "RX comparator" (exclude_from_sim no) (at 27.94 243.84 0) (effects (font (size 3 3)) (justify left bottom)) (uuid "c86187e4-1627-4c4c-b74d-ee851ea549a6"))
+	(text "Hysteresis: R21 / R22 x 5V ≈ 100 mV, thresholds 2.45 V and 2.55 V around VREF\nNoise under ±50 mV on RX_FILT cannot flip RX_CMP\nRising-to-rising period (CCP2 capture on RC1) is not shifted by the hysteresis\nR23 pull-up: RX_CMP high = 4.95 V, RC1 Schmitt input needs 4.0 V" (exclude_from_sim no) (at 27.94 270.51 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "7dd993f6-47a9-4870-b8a4-7d8fa0978018"))
+	(wire (pts (xy 165.1 256.54) (xy 167.64 256.54)) (stroke (width 0) (type default)) (uuid "c923ba3c-3f76-43e0-9962-383014b86b63"))
+	(label "VREF" (at 165.1 256.54 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "0bb3c3a6-822b-4d2b-b7da-a281e38524d0"))
+	(wire (pts (xy 182.88 259.08) (xy 185.42 259.08)) (stroke (width 0) (type default)) (uuid "00e52454-9f57-4651-906c-1aca8e76cfdf"))
+	(wire (pts (xy 185.42 259.08) (xy 185.42 266.7)) (stroke (width 0) (type default)) (uuid "820e1245-27f8-42c9-be2b-21a1a08cb0e8"))
+	(wire (pts (xy 185.42 266.7) (xy 165.1 266.7)) (stroke (width 0) (type default)) (uuid "02f66ef5-f2f1-40ce-b8b8-742ed63a2198"))
+	(wire (pts (xy 165.1 266.7) (xy 165.1 261.62)) (stroke (width 0) (type default)) (uuid "66dd330d-9cae-4cac-98aa-defb3d8b01e4"))
+	(wire (pts (xy 165.1 261.62) (xy 167.64 261.62)) (stroke (width 0) (type default)) (uuid "e75ccd80-2037-4110-8fa8-c1f2f666943b"))
+	(wire (pts (xy 205.74 256.54) (xy 208.28 256.54)) (stroke (width 0) (type default)) (uuid "ecc2f86d-7dbc-414b-84e7-9cebfdbf4f03"))
+	(label "VREF" (at 205.74 256.54 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "69ed7235-e387-4f2d-974f-d823733f7062"))
+	(wire (pts (xy 223.52 259.08) (xy 226.06 259.08)) (stroke (width 0) (type default)) (uuid "2ee6420a-b7b2-4955-aaad-13364e8ecb0e"))
+	(wire (pts (xy 226.06 259.08) (xy 226.06 266.7)) (stroke (width 0) (type default)) (uuid "2076ebf1-f6d0-4ed9-8cb3-3845da3aff04"))
+	(wire (pts (xy 226.06 266.7) (xy 205.74 266.7)) (stroke (width 0) (type default)) (uuid "f5b95fc1-a668-407a-a3ba-cd3d047ba921"))
+	(wire (pts (xy 205.74 266.7) (xy 205.74 261.62)) (stroke (width 0) (type default)) (uuid "5d8484d2-cccf-486d-861e-24ad1cccc910"))
+	(wire (pts (xy 205.74 261.62) (xy 208.28 261.62)) (stroke (width 0) (type default)) (uuid "91bfb2fd-68fd-4128-a123-b3b1e28c8c7d"))
+	(wire (pts (xy 246.38 256.54) (xy 248.92 256.54)) (stroke (width 0) (type default)) (uuid "8f6b92e0-ea5b-41d2-8093-bf480cb1a4fd"))
+	(label "VREF" (at 246.38 256.54 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "3c08b0c1-f9a6-4c2a-9c82-2b55fc15a41b"))
+	(wire (pts (xy 248.92 261.62) (xy 246.38 261.62)) (stroke (width 0) (type default)) (uuid "492fd38d-0e10-41d7-a45b-7f21b08fe36e"))
+	(wire (pts (xy 246.38 261.62) (xy 246.38 264.16)) (stroke (width 0) (type default)) (uuid "0503bf92-734c-4373-8a25-7bb05187e605"))
+	(no_connect (at 264.16 259.08) (uuid "42d3ba02-10f7-4793-8fcf-0d1262dff55e"))
+	(rectangle (start 142.24 236.22) (end 287.02 284.48) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "86b3dfa4-3edb-4540-8da5-f032d13d9a97"))
+	(text "Unused units" (exclude_from_sim no) (at 144.78 243.84 0) (effects (font (size 3 3)) (justify left bottom)) (uuid "440136dd-7f50-4efe-965d-d49a491c74d8"))
+	(text "Inputs held at fixed levels so the spare units do not oscillate and add noise" (exclude_from_sim no) (at 144.78 273.05 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "ec7c1b06-162d-4f28-93a0-959f83dfeed3"))
 	(sheet_instances
 		(path "/"
 			(page "1")
