@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "name": "Breadboard",
+    "version": 5,
+    "filename": "breadboard"
+  },
+  "board": {
+    "background": "rgb(255, 255, 255)",
+    "page_limits": "rgb(180, 180, 180)",
+    "user_1": "rgb(0, 160, 170)",
+    "user_2": "rgb(25, 25, 25)",
+    "user_3": "rgb(220, 40, 40)",
+    "user_4": "rgb(40, 80, 220)",
+    "f_silks": "rgb(70, 70, 70)",
+    "f_fab": "rgb(130, 130, 130)",
+    "f_crtyd": "rgb(255, 38, 226)",
+    "pad_plated_hole": "rgb(80, 80, 80)",
+    "plated_hole": "rgb(80, 80, 80)",
+    "copper": {
+      "f": "rgb(165, 165, 165)",
+      "b": "rgb(165, 165, 165)"
+    },
+    "cursor": "rgb(0, 0, 0)",
+    "grid": "rgb(200, 200, 200)",
+    "anchor": "rgb(0, 0, 255)",
+    "user_5": "rgb(220, 30, 30)",
+    "user_6": "rgb(25, 90, 230)",
+    "user_7": "rgb(20, 150, 60)",
+    "user_8": "rgb(240, 140, 0)",
+    "user_9": "rgb(150, 60, 200)"
+  }
+}
