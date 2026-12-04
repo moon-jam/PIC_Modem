@@ -5838,7 +5838,7 @@
 		)
 		(uuid "b258da30-7204-4e67-ab71-330cb9f36930")
 	)
-	(text "VREF = 5V x R5 / (R4 + R5) = 2.5V\nC5 filters supply noise: fc = 1 / (2π x 5k x 10u) = 3.2 Hz\nCeramic or electrolytic both work: even 2u still gives -42 dB at 1 kHz\nU2A buffers VREF because the hybrid draws AC current from it"
+	(text "VREF = 5V x R5 / (R4 + R5) = 2.5V\nC5 filters supply noise: fc = 1 / (2π x 5k x 10u) = 3.2 Hz\nCeramic or electrolytic both work: even 2u still gives -36 dB at 1 kHz\nU2A buffers VREF because the TX current through T1 returns into it"
 		(exclude_from_sim no)
 		(at 162.56 76.2 0)
 		(effects
@@ -5860,7 +5860,7 @@
 		)
 		(uuid "c1ba78ac-43c7-4c38-8fcd-90b2051f6b9b")
 	)
-	(text "LINE_A = RX + k x TX_OUT, k = 0.49 to 0.59 (set by T1 winding DCR)\nHYB_OUT = (1 + G) LINE_A - G x TX_OUT, G = (R14 + RV2) / R13\nTX cancels at G = k / (1 - k) = 0.97 to 1.41\nR14 + RV2 = 8.2k to 18.2k covers k = 0.45 to 0.65\nSet RV2 for minimum 1180 Hz at HYB_OUT. 1 % off leaves TX at -45 dB\nUntrimmed worst case: TX at -28 dB after the RX filter\nRX gain 1 + G = 2.0 to 2.4, so HYB_OUT = 1.4 Vpp (1.8 to 3.2 V)"
+	(text "LINE_A = RX + k x TX_OUT, k = 0.49 to 0.59 (set by T1 winding DCR)\nHYB_OUT = (1 + G) LINE_A - G x TX_OUT, G = (R14 + RV2) / R13\nTX cancels at G = k / (1 - k) = 0.96 to 1.44\nR14 + RV2 = 8.2k to 18.2k covers k = 0.45 to 0.65\nSet RV2 for minimum 1180 Hz at HYB_OUT. 1 % off leaves TX at -45 dB\nUntrimmed worst case: TX at -28 dB after the RX filter\nRX gain 1 + G = 2.0 to 2.4, so HYB_OUT = 1.4 Vpp (1.8 to 3.2 V)"
 		(exclude_from_sim no)
 		(at 20.32 189.23 0)
 		(effects
