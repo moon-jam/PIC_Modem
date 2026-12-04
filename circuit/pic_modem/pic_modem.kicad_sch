@@ -9021,13 +9021,13 @@
 	(symbol
 		(lib_id "Amplifier_Operational:LM324")
 		(at 167.64 233.68 0)
-		(unit 3)
+		(unit 4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "019b4b22-3da2-4258-9ca2-a3ed4385b003")
-		(property "Reference" "U3"
+		(property "Reference" "U2"
 			(at 167.64 227.33 0)
 			(effects
 				(font
@@ -9070,13 +9070,13 @@
 				(hide yes)
 			)
 		)
-		(pin "10"
+		(pin "12"
 			(uuid "0d9f98e1-2a1d-497d-843d-54ab7881deff")
 		)
-		(pin "8"
+		(pin "14"
 			(uuid "9d1b1725-3f1c-47ea-8c37-65f555fe5e7c")
 		)
-		(pin "9"
+		(pin "13"
 			(uuid "d66c0482-25b8-4a42-974a-c2ccbe78c9bb")
 		)
 		(pin "3"
@@ -9115,8 +9115,8 @@
 		(instances
 			(project "pic_modem"
 				(path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
-					(reference "U3")
-					(unit 3)
+					(reference "U2")
+					(unit 4)
 				)
 			)
 		)
@@ -14296,13 +14296,13 @@
 	(symbol
 		(lib_id "Amplifier_Operational:LM324")
 		(at 187.96 171.45 0)
-		(unit 4)
+		(unit 3)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "9fe888b2-49c3-44eb-9c8a-074854ef5198")
-		(property "Reference" "U2"
+		(property "Reference" "U3"
 			(at 187.96 180.34 0)
 			(effects
 				(font
@@ -14345,13 +14345,13 @@
 				(hide yes)
 			)
 		)
-		(pin "12"
+		(pin "10"
 			(uuid "dca5835f-82f6-4823-8691-b43c355f4dac")
 		)
-		(pin "13"
+		(pin "9"
 			(uuid "f8d05e42-2223-4f95-a780-a6831bf935a2")
 		)
-		(pin "14"
+		(pin "8"
 			(uuid "2f3cb921-5694-43c2-9085-155abf795c38")
 		)
 		(pin "6"
@@ -14390,8 +14390,8 @@
 		(instances
 			(project "pic_modem"
 				(path "/2efaa4a5-4c6f-4b16-a75c-34153301fbf0"
-					(reference "U2")
-					(unit 4)
+					(reference "U3")
+					(unit 3)
 				)
 			)
 		)
