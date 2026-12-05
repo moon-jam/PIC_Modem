@@ -898,8 +898,8 @@ KICAD_PYTHON = "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framewo
 IBOM = os.path.expanduser("~/Documents/KiCad/9.0/3rdparty/plugins/org_openscopeproject_InteractiveHtmlBom/"
                           "generate_interactive_bom.py")
 # Runs in the iBOM page after its own onload: iBOM draws only F.Cu and B.Cu tracks, so the inner-layer
-# jumpers become front tracks (and their F.Fab copies go), and each net gets its group color unless the
-# viewer picked one in the page.
+# jumpers become front tracks (and their F.Fab copies go), and each net gets its group color. The group
+# color wins over a color saved in the browser, which every iBOM page of this board shares.
 IBOM_JS = """<script>
 window.addEventListener("load", function () {
   var inner = %s, colors = %s, drop = {};
@@ -911,8 +911,9 @@ window.addEventListener("load", function () {
   pcbdata.drawings.fabrication.F = pcbdata.drawings.fabrication.F.filter(function (d) {
     return !(d.type === "segment" && drop[key(d.start, d.end)]);
   });
-  settings.netColors = Object.assign(colors, settings.netColors);
+  settings.netColors = Object.assign(settings.netColors, colors);
   resizeAll();
+  populateBomTable();
 });
 </script>
 """

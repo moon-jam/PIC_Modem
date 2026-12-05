@@ -4723,8 +4723,9 @@ window.addEventListener("load", function () {
   pcbdata.drawings.fabrication.F = pcbdata.drawings.fabrication.F.filter(function (d) {
     return !(d.type === "segment" && drop[key(d.start, d.end)]);
   });
-  settings.netColors = Object.assign(colors, settings.netColors);
+  settings.netColors = Object.assign(settings.netColors, colors);
   resizeAll();
+  populateBomTable();
 });
 </script>
 </body>
