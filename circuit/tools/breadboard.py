@@ -136,8 +136,8 @@ GROUND = {"GND", "GND_12V"}
 LINE = {"/TIP", "Net-(T1-SA)", "Net-(C11-Pad2)", "Net-(U5-VO)", "Net-(D4-A)"}
 DIGITAL = {"/HOOK", "/LED_CD", "/LED_OH", "/MCLR", "/OSC1", "/OSC2", "/PGC", "/PGD", "/RX_CMP",
            "/TX_PWM", "/UART_RX", "/UART_TX", "Net-(D1-A)", "Net-(D2-A)", "Net-(Q1-B)", "Net-(D3-A)"}
-GROUP_COLORS = {"power": (220, 30, 30), "ground": (25, 90, 230), "digital": (20, 150, 60),
-                "analog": (240, 140, 0), "line": (150, 60, 200), "vref": (0, 160, 170)}
+GROUP_COLORS = {"power": (220, 30, 30), "ground": (40, 40, 40), "digital": (20, 150, 60),
+                "analog": (240, 140, 0), "line": (150, 60, 200), "vref": (230, 190, 0)}
 WIRE_W = 0.5
 # Copper model of a breadboard. Each hole is an undrilled B.Cu pad and each clip a B.Cu track, so a
 # jumper lying over an empty hole touches nothing. A jumper end is a via (the leg going into the hole).
@@ -318,9 +318,10 @@ def breadboard_wrl():
         x, y = local_xy(c, r)
         boxes.append((x - 0.5, y - 0.5, x + 0.5, y + 0.5, top, top + 0.01, (40, 40, 40)))
     xa, xb = (RAIL_COLS[0] - 1) * P - 1.5, (RAIL_COLS[-1] - 1) * P + 1.5
-    for rail, dy, color in (("T+", -1.8, "power"), ("T-", 1.8, "ground"), ("B-", -1.8, "ground"), ("B+", 1.8, "power")):
+    red, blue = (220, 30, 30), (25, 90, 230)  # the stripes printed on a real breadboard
+    for rail, dy, color in (("T+", -1.8, red), ("T-", 1.8, blue), ("B-", -1.8, blue), ("B+", 1.8, red)):
         y = RAILS[rail] + dy
-        boxes.append((xa, y - 0.2, xb, y + 0.2, top, top + 0.01, GROUP_COLORS[color]))
+        boxes.append((xa, y - 0.2, xb, y + 0.2, top, top + 0.01, color))
     return vrml(boxes)
 
 
