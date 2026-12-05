@@ -62,7 +62,7 @@
         "connection_width": "warning",
         "copper_edge_clearance": "error",
         "copper_sliver": "warning",
-        "courtyards_overlap": "error",
+        "courtyards_overlap": "ignore",
         "creepage": "error",
         "diff_pair_gap_out_of_range": "error",
         "diff_pair_uncoupled_length_too_long": "error",
@@ -81,8 +81,8 @@
         "item_on_disabled_layer": "error",
         "items_not_allowed": "error",
         "length_out_of_range": "error",
-        "lib_footprint_issues": "warning",
-        "lib_footprint_mismatch": "warning",
+        "lib_footprint_issues": "ignore",
+        "lib_footprint_mismatch": "ignore",
         "malformed_courtyard": "error",
         "microvia_drill_out_of_range": "error",
         "mirrored_text_on_front_layer": "warning",
@@ -95,10 +95,10 @@
         "pth_inside_courtyard": "ignore",
         "shorting_items": "error",
         "silk_edge_clearance": "warning",
-        "silk_over_copper": "warning",
-        "silk_overlap": "warning",
+        "silk_over_copper": "ignore",
+        "silk_overlap": "ignore",
         "skew_out_of_range": "error",
-        "solder_mask_bridge": "error",
+        "solder_mask_bridge": "ignore",
         "starved_thermal": "error",
         "text_height": "warning",
         "text_on_edge_cuts": "error",
@@ -469,9 +469,117 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgba(220, 30, 30, 1.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Ground",
+        "pcb_color": "rgba(25, 90, 230, 1.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Digital",
+        "pcb_color": "rgba(20, 150, 60, 1.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Analog",
+        "pcb_color": "rgba(240, 140, 0, 1.000)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Line",
+        "pcb_color": "rgba(150, 60, 200, 1.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Vref",
+        "pcb_color": "rgba(0, 160, 170, 1.000)",
+        "priority": 5,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
         "wire_width": 6
       }
     ],
@@ -480,7 +588,200 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "+12V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/HOOK"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/HYB_OUT"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/LED_CD"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/LED_OH"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/LINE_A"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/MCLR"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/OSC1"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/OSC2"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/PGC"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/PGD"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/RX_CMP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/RX_FILT"
+      },
+      {
+        "netclass": "Line",
+        "pattern": "/TIP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/TX_OUT"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/TX_PWM"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/UART_RX"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/UART_TX"
+      },
+      {
+        "netclass": "Vref",
+        "pattern": "/VREF"
+      },
+      {
+        "netclass": "Ground",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Ground",
+        "pattern": "GND_12V"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(BZ1-+)"
+      },
+      {
+        "netclass": "Line",
+        "pattern": "Net-(C11-Pad2)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(C12-Pad2)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(C15-Pad1)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(C15-Pad2)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(C17-Pad1)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(C6-Pad1)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(C7-Pad1)"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "Net-(D1-A)"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "Net-(D2-A)"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "Net-(D3-A)"
+      },
+      {
+        "netclass": "Line",
+        "pattern": "Net-(D4-A)"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "Net-(Q1-B)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(R14-Pad2)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(R7-Pad1)"
+      },
+      {
+        "netclass": "Line",
+        "pattern": "Net-(T1-SA)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U2A-+)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U2B-+)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U2C--)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U2D--)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U3A--)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U3B--)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U3C--)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U3D--)"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "Net-(U4A-+)"
+      },
+      {
+        "netclass": "Line",
+        "pattern": "Net-(U5-VO)"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {

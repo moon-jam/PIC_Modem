@@ -2,9 +2,9 @@
 
 Usage:
     python3 breadboard.py footprint <lib.pretty>        write Breadboard_830.kicad_mod
-    python3 breadboard.py theme <out.json>              write the KiCad color theme
-    python3 breadboard.py layout <in.kicad_pcb> <out>   place parts, add wires, check,
-                                                        write the 3D models to <out dir>/pic_modem.3dshapes
+    python3 breadboard.py layout <in.kicad_pcb> <out> [--reroute]
+        place the parts, keep the jumpers on the board that still join their net (all of them are
+        rerouted with --reroute), route the missing ones, write the 3D models, and run KiCad DRC
 
 The input board must already hold every footprint with its nets
 (Tools > Update PCB from Schematic). Each breadboard is a board-only footprint
@@ -12,7 +12,7 @@ The input board must already hold every footprint with its nets
 PLACE is the hand layout: the hole that pad 1 goes into, the rotation, and
 holes for legs that are bent to fit. OFFBOARD parts sit beside a board and
 connect with Dupont leads. The script derives every other leg, routes the
-wires, and checks the result against the schematic nets.
+missing wires as copper, and runs KiCad DRC on the result.
 """
 import json, math, os, re, sys, uuid
 
@@ -113,7 +113,7 @@ REGIONS = [
     ("BB3", 34, 46, "top", "Hybrid"), ("BB3", 26, 33, "bot", "VREF"), ("BB3", 34, 45, "bot", "TX filter"),
     ("BB4", 48, 58, "top", "Hook relay driver"), ("BB4", 39, 53, "bot", "12 V line feeder"),
 ]
-LABEL_LAYER = "Cmts.User"
+LABEL_LAYER = "F.SilkS"
 
 # ref -> (board, x, y, rotation) relative to hole a1; wired with Dupont leads
 OFFBOARD = {
@@ -121,6 +121,9 @@ OFFBOARD = {
     "K1": ("BB4", 182, 2, 0),
     "J3": ("BB4", 186, 24, 0),
 }
+
+# parts with no stock 3D model get a plain box over their courtyard: ref -> (height mm, colour)
+BOX_MODELS = {"T1": (12.0, (70, 70, 70)), "J3": (13.0, (225, 225, 220))}
 
 # The 22p caps stand next to the upright HC-49 can; only the courtyard margins touch.
 ALLOWED_OVERLAPS = {"C1/Y1", "C2/Y1", "U1/Y1"}  # the crystal can clears the DIP pins by 0.2 mm
@@ -133,11 +136,17 @@ GROUND = {"GND", "GND_12V"}
 LINE = {"/TIP", "Net-(T1-SA)", "Net-(C11-Pad2)", "Net-(U5-VO)", "Net-(D4-A)"}
 DIGITAL = {"/HOOK", "/LED_CD", "/LED_OH", "/MCLR", "/OSC1", "/OSC2", "/PGC", "/PGD", "/RX_CMP",
            "/TX_PWM", "/UART_RX", "/UART_TX", "Net-(D1-A)", "Net-(D2-A)", "Net-(Q1-B)", "Net-(D3-A)"}
-LAYERS = {"power": "User.5", "ground": "User.6", "digital": "User.7", "analog": "User.8", "line": "User.9",
-          "vref": "User.1"}
-COLORS = {"User.5": "rgb(220, 30, 30)", "User.6": "rgb(25, 90, 230)", "User.7": "rgb(20, 150, 60)",
-          "User.8": "rgb(240, 140, 0)", "User.9": "rgb(150, 60, 200)", "User.1": "rgb(0, 160, 170)"}
-WIRE_W = 0.6
+GROUP_COLORS = {"power": (220, 30, 30), "ground": (25, 90, 230), "digital": (20, 150, 60),
+                "analog": (240, 140, 0), "line": (150, 60, 200), "vref": (0, 160, 170)}
+WIRE_W = 0.5
+# Copper model of a breadboard. Each hole is an undrilled B.Cu pad and each clip a B.Cu track, so a
+# jumper lying over an empty hole touches nothing. A jumper end is a via (the leg going into the hole).
+WIRE_LAYERS = ("F.Cu", "In1.Cu", "In2.Cu")  # a jumper that crosses another goes on another layer
+STRIP_LAYER, STRIP_W = "B.Cu", 1.0
+HOLE_PAD = 1.2
+VIA_SIZE, VIA_DRILL = 1.0, 0.5
+REACH = 1.1  # a wire this close to a breadboard pad or via touches it; the lanes between holes are 1.27 away
+CLEARANCE = 0.2  # the Default netclass clearance
 WIRES_REF = "W1"  # board-only footprint that carries the 3D model of the wires
 MODEL_DIR = "pic_modem.3dshapes"
 BOARD_TOP = 0.2  # mm above the PCB surface; parts sit on the PCB, so the breadboard model is a low slab
@@ -211,25 +220,31 @@ def local_xy(c, r):
     return (c - 1) * P, ROW_Y[r]
 
 
+def pad_name(c, r):
+    return f"{r}{c}"
+
+
 def footprint_graphics():
     g = []
     line = lambda x1, y1, x2, y2, layer, w: g.append(
         f'\t(fp_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width {w}) (type solid)) (layer "{layer}") (uuid "{U()}"))')
-    rect = lambda x1, y1, x2, y2, layer, w, fill: g.append(
-        f'\t(fp_rect (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width {w}) (type solid)) (fill {fill}) (layer "{layer}") (uuid "{U()}"))')
-    text = lambda t, x, y, size, just="": g.append(
-        f'\t(fp_text user "{t}" (at {x:.3f} {y:.3f} 0) (layer "User.2") (uuid "{U()}") (effects (font (size {size} {size}) (thickness {size / 7:.3f})){" (justify " + just + ")" if just else ""}))')
+    rect = lambda x1, y1, x2, y2, layer, w: g.append(
+        f'\t(fp_rect (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width {w}) (type solid)) (fill no) (layer "{layer}") (uuid "{U()}"))')
+    text = lambda t, x, y, size: g.append(
+        f'\t(fp_text user "{t}" (at {x:.3f} {y:.3f} 0) (layer "F.SilkS") (uuid "{U()}") (effects (font (size {size} {size}) (thickness {size / 7:.3f}))))')
     x1, y1, x2, y2 = BODY
-    rect(x1, y1, x2, y2, "User.2", 0.25, "no")
-    rect(-1.5, 12.0, 62 * P + 1.5, 15.9, "User.2", 0.1, "no")
-    for c, r in holes_local():
+    rect(x1, y1, x2, y2, "F.Fab", 0.25)
+    rect(-1.5, 12.0, 62 * P + 1.5, 15.9, "F.Fab", 0.1)
+    for c, r in holes_local():  # the holes are B.Cu pads, so mark them on the front too
         x, y = local_xy(c, r)
-        rect(x - 0.42, y - 0.42, x + 0.42, y + 0.42, "User.2", 0.05, "yes")
+        g.append(f'\t(fp_circle (center {x:.3f} {y:.3f}) (end {x + 0.45:.3f} {y:.3f}) (stroke (width 0.1) (type solid)) '
+                 f'(fill no) (layer "F.Fab") (uuid "{U()}"))')
     xa, xb = (RAIL_COLS[0] - 1) * P - 1.5, (RAIL_COLS[-1] - 1) * P + 1.5
-    line(xa, RAILS["T+"] - 1.8, xb, RAILS["T+"] - 1.8, "User.3", 0.3)
-    line(xa, RAILS["T-"] + 1.8, xb, RAILS["T-"] + 1.8, "User.4", 0.3)
-    line(xa, RAILS["B-"] - 1.8, xb, RAILS["B-"] - 1.8, "User.4", 0.3)
-    line(xa, RAILS["B+"] + 1.8, xb, RAILS["B+"] + 1.8, "User.3", 0.3)
+    for rail, dy in (("T+", -1.8), ("T-", 1.8), ("B-", -1.8), ("B+", 1.8)):
+        y = RAILS[rail] + dy
+        line(xa, y, xb, y, "F.SilkS", 0.15)
+        text(rail[1], xa - 1.6, RAILS[rail], 1.2)
+        text(rail[1], xb + 1.6, RAILS[rail], 1.2)
     for c in (1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60):
         x = (c - 1) * P
         text(str(c), x, -2.3, 0.8)
@@ -240,36 +255,53 @@ def footprint_graphics():
     return g
 
 
-def footprint_text(ref="BB**", value="Breadboard_830", at=None):
+def footprint_pads(net_of=lambda c, r: None):
+    """One B.Cu pad per breadboard hole; net_of gives (code, name) of the strip it belongs to."""
+    out = []
+    for c, r in holes_local():
+        x, y = local_xy(c, r)
+        net = net_of(c, r)
+        out.append(f'\t(pad "{pad_name(c, r)}" smd circle (at {x:.3f} {y:.3f}) (size {HOLE_PAD} {HOLE_PAD}) '
+                   f'(layers "B.Cu" "B.Mask")'
+                   + (f' (net {net[0]} "{net[1]}")' if net else "") + f' (uuid "{U()}"))')
+    return out
+
+
+def footprint_text(ref="BB**", value="Breadboard_830", at=None, net_of=lambda c, r: None):
     head = [f'(footprint "{FP_NAME.split(":")[1] if at is None else FP_NAME}"']
     if at is None:
         head += ["\t(version 20241229)", '\t(generator "breadboard.py")']
     head += ['\t(layer "F.Cu")', f'\t(uuid "{U()}")'] if at is not None else ['\t(layer "F.Cu")']
     if at is not None:
         head.append(f"\t(at {at[0]:.4f} {at[1]:.4f})")
-    head += ['\t(descr "Full-size 830-point solderless breadboard, drawing only. Origin is hole a1")',
-             f'\t(property "Reference" "{ref}" (at -6.5 27.94 90) (layer "User.2") (uuid "{U()}") (effects (font (size 2 2) (thickness 0.3)) (justify left)))',
-             f'\t(property "Value" "{value}" (at -6.5 19 90) (layer "User.2") (uuid "{U()}") (effects (font (size 2 2) (thickness 0.3)) (justify left)))',
+    head += ['\t(descr "Full-size 830-point solderless breadboard. Origin is hole a1; holes and clips are B.Cu copper")',
+             f'\t(property "Reference" "{ref}" (at -6.5 27.94 90) (layer "F.SilkS") (uuid "{U()}") (effects (font (size 2 2) (thickness 0.3)) (justify left)))',
+             f'\t(property "Value" "{value}" (at -6.5 19 90) (layer "F.SilkS") (uuid "{U()}") (effects (font (size 2 2) (thickness 0.3)) (justify left)))',
              "\t(attr board_only exclude_from_pos_files exclude_from_bom)"]
     model = [f'\t(model "${{KIPRJMOD}}/{MODEL_DIR}/Breadboard_830.wrl")']
-    return "\n".join(head + footprint_graphics() + model + [")"])
+    return "\n".join(head + footprint_graphics() + footprint_pads(net_of) + model + [")"])
 
 
 # ---------- 3D models (VRML, 1 unit = 2.54 mm, y up) ----------
 
 def vrml(boxes):
-    """boxes: (x1, y1, x2, y2, z1, z2, (r, g, b)) in PCB millimetres, one Shape per colour."""
+    """boxes: (x1, y1, x2, y2, z1, z2, (r, g, b)) or (corners, z1, z2, (r, g, b)) in PCB millimetres."""
     by_color = {}
     for *box, color in boxes:
+        if len(box) == 6:
+            x1, y1, x2, y2, z1, z2 = box
+            box = [((x1, y1), (x2, y1), (x2, y2), (x1, y2)), z1, z2]
         by_color.setdefault(color, []).append(box)
     out = ["#VRML V2.0 utf8"]
     # counter-clockwise seen from outside once y is flipped, so the normals point out
     faces = [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
     for (r, g, b), items in by_color.items():
         pts, idx = [], []
-        for x1, y1, x2, y2, z1, z2 in items:
+        for corners, z1, z2 in items:
+            if sum(x * v - u * y for (x, y), (u, v) in zip(corners, corners[1:] + corners[:1])) < 0:
+                corners = corners[::-1]  # same turning sense as an axis-aligned box, so the faces point out
             n = len(pts)
-            pts += [(x / P, -y / P, z / P) for z in (z1, z2) for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2))]
+            pts += [(x / P, -y / P, z / P) for z in (z1, z2) for x, y in corners]
             idx += [f"{n + a},{n + b_},{n + c},{n + d},-1" for a, b_, c, d in faces]
         out.append(f"Shape {{ appearance Appearance {{ material Material {{ diffuseColor {r / 255:.3f} {g / 255:.3f} {b / 255:.3f} }} }}\n"
                    f"  geometry IndexedFaceSet {{ coord Coordinate {{ point [ "
@@ -278,7 +310,7 @@ def vrml(boxes):
 
 
 def breadboard_wrl():
-    top, rgb = BOARD_TOP, lambda c: tuple(int(v) for v in re.findall(r"\d+", c))
+    top = BOARD_TOP
     x1, y1, x2, y2 = BODY
     boxes = [(x1, y1, x2, y2, 0, top, (235, 235, 230)),
              (-1.5, 12.6, 62 * P + 1.5, 15.3, top, top + 0.01, (190, 190, 185))]
@@ -286,48 +318,51 @@ def breadboard_wrl():
         x, y = local_xy(c, r)
         boxes.append((x - 0.5, y - 0.5, x + 0.5, y + 0.5, top, top + 0.01, (40, 40, 40)))
     xa, xb = (RAIL_COLS[0] - 1) * P - 1.5, (RAIL_COLS[-1] - 1) * P + 1.5
-    for rail, dy, color in (("T+", -1.8, COLORS["User.5"]), ("T-", 1.8, COLORS["User.6"]),
-                            ("B-", -1.8, COLORS["User.6"]), ("B+", 1.8, COLORS["User.5"])):
+    for rail, dy, color in (("T+", -1.8, "power"), ("T-", 1.8, "ground"), ("B-", -1.8, "ground"), ("B+", 1.8, "power")):
         y = RAILS[rail] + dy
-        boxes.append((xa, y - 0.2, xb, y + 0.2, top, top + 0.01, rgb(color)))
+        boxes.append((xa, y - 0.2, xb, y + 0.2, top, top + 0.01, GROUP_COLORS[color]))
     return vrml(boxes)
 
 
 def jumpers_wrl(jumpers):
     """Flat solid-core jumpers lying on the breadboards, in their 2D colours."""
     h, boxes = WIRE_W / 2, []
-    for net, _, _, path in jumpers:
-        color = tuple(int(v) for v in re.findall(r"\d+", COLORS[LAYERS[group(net)]]))
+    for net, _, _, path, layer in jumpers:
+        z = BOARD_TOP + WIRE_W * WIRE_LAYERS.index(layer)  # an inner-layer wire lies over the wires it crosses
         for (xa, ya), (xb, yb) in zip(path, path[1:]):
-            boxes.append((min(xa, xb) - h, min(ya, yb) - h, max(xa, xb) + h, max(ya, yb) + h,
-                          BOARD_TOP, BOARD_TOP + WIRE_W, color))
+            L = math.hypot(xb - xa, yb - ya) or 1
+            dx, dy = (xb - xa) / L * h, (yb - ya) / L * h  # half a wire width along the wire
+            nx, ny = -dy, dx
+            corners = ((xa - dx + nx, ya - dy + ny), (xb + dx + nx, yb + dy + ny),
+                       (xb + dx - nx, yb + dy - ny), (xa - dx - nx, ya - dy - ny))
+            boxes.append((corners, z, z + WIRE_W, GROUP_COLORS[group(net)]))
     return vrml(boxes)
 
 
-def wires_footprint():
+def box_wrl(fp, height, color):
+    xs, ys = [x for x, _ in fp["crt"]], [y for _, y in fp["crt"]]
+    return vrml([(min(xs) + 0.5, min(ys) + 0.5, max(xs) - 0.5, max(ys) - 0.5, 0, height, color)])
+
+
+def set_model(b, path):
+    """Replace the footprint's 3D models with one model file."""
+    while (i := b.find("(model ")) >= 0:
+        b = b[:i].rstrip() + b[block_end(b, i):]
+    return b[:b.rstrip().rindex(")")].rstrip() + f'\n\t(model "{path}")\n)'
+
+
+def wires_footprint(jumpers):
     field = lambda name, value: (f'\t(property "{name}" "{value}" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "{U()}") '
                                  '(effects (font (size 1 1) (thickness 0.15))))')
     return "\n".join(['(footprint "Jumpers"', '\t(layer "F.Cu")', f'\t(uuid "{U()}")', "\t(at 0 0)",
                       '\t(descr "3D model of the breadboard wires, written by breadboard.py")',
                       field("Reference", WIRES_REF), field("Value", "Jumpers"),
                       "\t(attr board_only exclude_from_pos_files exclude_from_bom)",
+                      # iBOM draws only F.Cu and B.Cu tracks, so inner-layer jumpers get a copy on F.Fab
+                      *[f'\t(fp_line (start {p[0]:.4f} {p[1]:.4f}) (end {q[0]:.4f} {q[1]:.4f}) '
+                        f'(stroke (width {WIRE_W}) (type solid)) (layer "F.Fab") (uuid "{U()}"))'
+                        for _, _, _, path, layer in jumpers if layer != "F.Cu" for p, q in zip(path, path[1:])],
                       f'\t(model "${{KIPRJMOD}}/{MODEL_DIR}/jumpers.wrl")', ")"])
-
-
-# ---------- theme ----------
-
-def theme():
-    t = {"meta": {"name": "Breadboard", "version": 5, "filename": "breadboard"},
-         "board": {"background": "rgb(255, 255, 255)", "page_limits": "rgb(180, 180, 180)",
-                   "user_1": "rgb(150, 150, 150)", "user_2": "rgb(25, 25, 25)",
-                   "user_3": "rgb(220, 40, 40)", "user_4": "rgb(40, 80, 220)",
-                   "f_silks": "rgb(70, 70, 70)", "f_fab": "rgb(130, 130, 130)", "f_crtyd": "rgb(255, 38, 226)",
-                   "pad_plated_hole": "rgb(80, 80, 80)", "plated_hole": "rgb(80, 80, 80)",
-                   "copper": {"f": "rgb(165, 165, 165)", "b": "rgb(165, 165, 165)"},
-                   "cursor": "rgb(0, 0, 0)", "grid": "rgb(200, 200, 200)", "anchor": "rgb(0, 0, 255)"}}
-    for layer, color in COLORS.items():
-        t["board"]["user_" + layer.split(".")[1]] = color
-    return t
 
 
 # ---------- board geometry ----------
@@ -392,9 +427,13 @@ def parse_footprints(s):
             nets[pm.group(1)] = nm.group(1) if nm else ""
         lib = lib_footprint(b.split('"')[1])
         pads = {}
-        for pm in re.finditer(r'\(pad "([^"]*)" \w+ \w+\s*\(at ([\d.\-]+) ([\d.\-]+)', lib):
+        size = {}
+        for pm in re.finditer(r'\(pad "([^"]*)" \w+ \w+\s*\(at ([\d.\-]+) ([\d.\-]+)[^)]*\)\s*\(size ([\d.]+) ([\d.]+)', lib):
             if pm.group(1):
                 pads[pm.group(1)] = (float(pm.group(2)), float(pm.group(3)), nets.get(pm.group(1), ""))
+                size[pm.group(1)] = max(float(pm.group(4)), float(pm.group(5)))
+        npth = [(float(x), float(y), float(d) / 2) for x, y, d in
+                re.findall(r'\(pad "" np_thru_hole \w+\s*\(at ([\d.\-]+) ([\d.\-]+)[^)]*\)\s*\(size ([\d.]+)', lib)]
         crt = []
         for cm in re.finditer(r'\(fp_(line|rect|circle|poly)', lib):
             cb = lib[cm.start():block_end(lib, cm.start())]
@@ -406,8 +445,41 @@ def parse_footprints(s):
                 r = math.dist((cx, cy), (ex, ey))
                 xy = [(cx - r, cy - r), (cx + r, cy + r)]
             crt += xy
-        fps[m.group(1)] = dict(pads=pads, crt=crt)
+        fps[m.group(1)] = dict(pads=pads, size=size, crt=crt, npth=npth)
     return fps
+
+
+def existing_wires(s, codes):
+    """Jumpers already on the board: (net, start point, end point, path, layer), one per chain of segments."""
+    names = {c: n for n, c in codes.items()}
+    chains = {}
+    for x1, y1, x2, y2, layer, code in re.findall(
+            r'\(segment \(start ([\d.\-]+) ([\d.\-]+)\) \(end ([\d.\-]+) ([\d.\-]+)\) \(width [\d.]+\) '
+            r'\(layer "(F.Cu|In1.Cu|In2.Cu)"\) \(net (\d+)\)', s):
+        key = (names.get(int(code), ""), layer)
+        p, q = (round(float(x1), 3), round(float(y1), 3)), (round(float(x2), 3), round(float(y2), 3))
+        chains.setdefault(key, []).append((p, q))
+    wires = []
+    for (net, layer), segs in chains.items():
+        adj = {}
+        for p, q in segs:
+            adj.setdefault(p, []).append(q)
+            adj.setdefault(q, []).append(p)
+        seen = set()
+        for start in [p for p, n in adj.items() if len(n) == 1]:
+            if start in seen:
+                continue
+            path, prev = [start], None
+            while True:
+                nxt = [q for q in adj[path[-1]] if q != prev]
+                if len(nxt) != 1:
+                    break
+                prev = path[-1]
+                path.append(nxt[0])
+            seen |= {path[0], path[-1]}
+            if len(adj[path[-1]]) == 1:  # a plain chain; a branched one is dropped and rerouted
+                wires.append((net, path[0], path[-1], path, layer))
+    return wires
 
 
 def part_origin(ref):
@@ -434,7 +506,8 @@ def part_boxes(fps):
 
 # ---------- placement, wiring, checking ----------
 
-def layout(fps):
+def layout(fps, old=()):
+    """Place the parts, keep the old jumpers that still join their net, and route the rest."""
     problems, occupied, pad_hole = [], {}, {}
     for ref, (board, col, row, a, bent) in PLACE.items():
         (x0, y0), _ = part_origin(ref)
@@ -452,11 +525,15 @@ def layout(fps):
                 problems.append(f"{ref}.{pad} and {occupied[h]} share hole {h}")
             occupied[h] = f"{ref}.{pad}"
             pad_hole[(ref, pad)] = h
+    blocked = []  # off-board mounting holes, which no wire may cross
     for ref in OFFBOARD:
         (x0, y0), a = part_origin(ref)
         for pad, (lx, ly, net) in fps[ref]["pads"].items():
             dx, dy = rot(lx, ly, a)
             pad_hole[(ref, pad)] = ("OFF", round(x0 + dx, 4), round(y0 + dy, 4))
+        for lx, ly, radius in fps[ref]["npth"]:
+            dx, dy = rot(lx, ly, a)
+            blocked.append((x0 + dx, y0 + dy, radius))
     strip_net = {}
     for (ref, pad), h in pad_hole.items():
         net = fps[ref]["pads"][pad][2]
@@ -491,8 +568,23 @@ def layout(fps):
         if net and not net.startswith("unconnected-"):
             by_net.setdefault(net, []).append(st)
     manhattan = lambda p, q: abs(p[0] - q[0]) + abs(p[1] - q[1])
-    ctx = route_context(occupied, boxes)
+    ctx = route_context(occupied, boxes, [h for h in pad_hole.values() if h[0] == "OFF"], blocked)
+    ctx["reach"] = {h: fps[ref]["size"][pad] / 2 + WIRE_W / 2 + CLEARANCE for (ref, pad), h in pad_hole.items()}
+
+    def open_holes(st):
+        """Free holes of a strip that no routed wire lies over, so a via there shorts nothing."""
+        return [h for h in free.get(st, []) if h[0] == "OFF" or not covered(hole_xy(h), ctx)]
     jumpers = []
+    where = {tuple(round(v, 3) for v in hole_xy(h)): h for st in free for h in free[st]}
+    for net, pa, pb, path, layer in old:
+        ha, hb = where.get(pa), where.get(pb)
+        if ha and hb and strip_net.get(strip_of(ha)) == net == strip_net.get(strip_of(hb)) and strip_of(ha) != strip_of(hb):
+            free[strip_of(ha)].remove(ha)
+            free[strip_of(hb)].remove(hb)
+            del where[pa], where[pb]
+            ctx["used"] += [(p, q, layer, net) for p, q in zip(path, path[1:])]
+            ctx["ends"] |= {ha, hb}
+            jumpers.append((net, ha, hb, path, layer))
     for net, strips in sorted(by_net.items()):
         # Kruskal over the strips of one net, each edge priced by its best routed wire
         edges = []
@@ -501,10 +593,10 @@ def layout(fps):
                 if a[0] == b[0] == "OFF":  # Dupont leads go to the board, not pin to pin
                     continue
                 pairs = sorted(((manhattan(hole_xy(ha), hole_xy(hb)), ha, hb)
-                                for ha in free.get(a, []) for hb in free.get(b, [])), key=lambda t: t[0])[:6]
+                                for ha in open_holes(a) for hb in open_holes(b)), key=lambda t: t[0])[:6]
                 if pairs:
-                    c, path, ha, hb = min((route(hole_xy(ha), hole_xy(hb), ctx) + (ha, hb) for _, ha, hb in pairs),
-                                          key=lambda t: t[0])
+                    c, path, layer, ha, hb = min((route(hole_xy(ha), hole_xy(hb), ctx, {a, b}, net) + (ha, hb)
+                                                  for _, ha, hb in pairs), key=lambda t: t[0])
                     edges.append((c, a, b))
         root = {st: st for st in strips}
 
@@ -512,6 +604,10 @@ def layout(fps):
             while root[x] != x:
                 x = root[x]
             return x
+
+        for n, ha, hb, _, _ in jumpers:  # kept wires already join their strips
+            if n == net:
+                root[find(strip_of(ha))] = find(strip_of(hb))
 
         tree, room = [], {st: len(free.get(st, [])) for st in strips}
         for c, a, b in sorted(edges, key=lambda e: e[0]):
@@ -522,42 +618,22 @@ def layout(fps):
                 tree.append((a, b))
         if len({find(st) for st in strips}) > 1:
             problems.append(f"{net}: no free hole left to join {sorted(strips, key=str)}")
-        for a, b in tree:
+        # the most constrained connection first: an off-board pin has a single hole, a strip has up to five
+        for a, b in sorted(tree, key=lambda e: min(len(open_holes(e[0])), len(open_holes(e[1])))):
             pairs = sorted(((manhattan(hole_xy(ha), hole_xy(hb)), ha, hb)
-                            for ha in free[a] for hb in free[b]), key=lambda t: t[0])[:10]
+                            for ha in open_holes(a) for hb in open_holes(b)), key=lambda t: t[0])[:10]
             if not pairs:
                 problems.append(f"{net}: ran out of holes joining {a} and {b}")
                 continue
-            _, path, ha, hb = min((route(hole_xy(ha), hole_xy(hb), ctx) + (ha, hb) for _, ha, hb in pairs),
-                                  key=lambda t: t[0])
-            ctx["used"] += list(zip(path, path[1:]))
+            _, path, layer, ha, hb = min((route(hole_xy(ha), hole_xy(hb), ctx, {a, b}, net) + (ha, hb)
+                                          for _, ha, hb in pairs), key=lambda t: t[0])
+            ctx["used"] += [(p, q, layer, net) for p, q in zip(path, path[1:])]
+            ctx["ends"] |= {ha, hb}
             free[a].remove(ha)
             free[b].remove(hb)
-            jumpers.append((net, ha, hb, path))
+            jumpers.append((net, ha, hb, path, layer))
     problems += wire_lint(jumpers, ctx)
-    return pad_hole, occupied, jumpers, problems
-
-
-def check(fps, pad_hole, jumpers):
-    parent = {}
-
-    def find(x):
-        parent.setdefault(x, x)
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    for net, ha, hb, _ in jumpers:
-        parent[find(strip_of(ha))] = find(strip_of(hb))
-    groups, want = {}, {}
-    for (ref, pad), h in pad_hole.items():
-        net = fps[ref]["pads"][pad][2]
-        groups.setdefault(find(strip_of(h)), set()).add(net)
-        want.setdefault(net, set()).add(find(strip_of(h)))
-    bad = [g for g in groups.values() if len(g) > 1]
-    split = sorted(n for n, g in want.items() if len(g) > 1 and not n.startswith("unconnected-"))
-    return bad, split
+    return pad_hole, strip_net, jumpers, problems
 
 
 def courtyard_overlaps(fps):
@@ -572,18 +648,53 @@ def courtyard_overlaps(fps):
     return out
 
 
-def route_context(occupied, boxes):
-    """Everything a wire should avoid, plus the free lanes between and beside the boards."""
+def route_context(occupied, boxes, offboard, blocked):
+    """Everything a wire should avoid, plus the free lanes between and beside the boards.
+
+    occupied: breadboard holes with a part pin in them; offboard: the off-board pins;
+    ends: holes a routed jumper ends in; blocked: mounting holes (x, y, radius)."""
     m = 0.3
     ys = sorted(ORIGIN[bd][1] for bd in BOARDS)
     # five lanes per gap between two boards, 1.2 mm apart
     gaps = [[(y1 + BODY[3] + y2 + BODY[1]) / 2 + 1.2 * k for k in (-2, -1, 0, 1, 2)] for y1, y2 in zip(ys, ys[1:])]
     right = max(ORIGIN[bd][0] for bd in BOARDS) + BODY[2]
     return dict(
-        pads={tuple(round(v, 2) for v in hole_xy(h)) for h in occupied},
-        holes={tuple(round(v, 2) for v in hole_xy((bd, c, r))) for bd in BOARDS for c, r in holes_local()},
+        occupied=occupied, offboard=offboard, ends=set(), blocked=blocked,
+        outer=[ys[0] + BODY[1] - 7 + 1.2 * k for k in range(3)] + [ys[-1] + BODY[3] + 5 + 1.2 * k for k in range(3)],
         bodies=[(b[1] + m, b[2] + m, b[3] - m, b[4] - m) for b in boxes.values()] + [r[3] for r in regions()],
         gaps=gaps, bus=[right + 3 + 1.5 * i for i in range(8)], used=[])
+
+
+def covered(pt, ctx):
+    """True if a routed wire passes within REACH of this point."""
+    x, y = pt
+    return any(min(p[0], q[0]) - REACH < x < max(p[0], q[0]) + REACH and min(p[1], q[1]) - REACH < y < max(p[1], q[1]) + REACH
+               for p, q, _, _ in ctx["used"])
+
+
+def holes_near(x1, y1, x2, y2, ctx):
+    """Holes and pins whose copper a wire inside this box touches: (hole, has a pin or via)."""
+    w = 2.5  # wider than any pin's reach; each hole is then tested with its own
+    lo_x, hi_x, lo_y, hi_y = x1 - w, x2 + w, y1 - w, y2 + w
+
+    def touches(h, x, y):
+        r = ctx["reach"].get(h, REACH)
+        return x1 - r < x < x2 + r and y1 - r < y < y2 + r
+    for bd in BOARDS:
+        bx, by = ORIGIN[bd]
+        if hi_x < bx + BODY[0] or lo_x > bx + BODY[2] or hi_y < by + BODY[1] or lo_y > by + BODY[3]:
+            continue
+        cols = range(max(1, math.ceil((lo_x - bx) / P) + 1), min(COLS, math.floor((hi_x - bx) / P) + 1) + 1)
+        for r, ry in ROW_Y.items():
+            if lo_y < by + ry < hi_y:
+                for c in cols:
+                    if r not in RAILS or c in RAIL_COLS:
+                        h = (bd, c, r)
+                        if touches(h, bx + (c - 1) * P, by + ry):
+                            yield h, h in ctx["occupied"] or h in ctx["ends"]
+    for h in ctx["offboard"]:
+        if touches(h, h[1], h[2]):
+            yield h, True
 
 
 def board_of_y(x, y):
@@ -595,8 +706,10 @@ def board_of_y(x, y):
     return None
 
 
-def route(a, b, ctx):
-    """Cheapest flat right-angle path for one solid-core wire: (cost, points)."""
+def route(a, b, ctx, own, net):
+    """Cheapest flat right-angle path for one solid-core wire: (cost, points, copper layer).
+
+    own: the strips the wire ends in. Its copper may cross their holes but no other hole."""
     (xa, ya), (xb, yb) = a, b
     h = P / 2
     cands = [[a, (xb, ya), b], [a, (xa, yb), b]]
@@ -620,34 +733,41 @@ def route(a, b, ctx):
                     cands.append([a, (xa, y1), (xl, y1), (xl, y2), (xb, y2), b])
             for y2 in gb:
                 cands.append([a, (xl, ya), (xl, y2), (xb, y2), b])
+    if ba is None or bb is None:  # an off-board pin: step aside, run along a gap between boards, then in
+        lanes = [y for g in ctx["gaps"] for y in g] + ctx["outer"]
+        for d in steps:
+            for g in lanes:
+                cands += [[a, (xa + d, ya), (xa + d, g), (xb, g), b], [a, (xa, g), (xb + d, g), (xb + d, yb), b]]
     ends = {ba, bb}
     others = [(ORIGIN[bd][0] + BODY[0], ORIGIN[bd][1] + BODY[1], ORIGIN[bd][0] + BODY[2], ORIGIN[bd][1] + BODY[3])
               for bd in BOARDS if bd not in ends]
 
     def cost(path):
-        c = 0.0
+        """Layer-independent cost, and the different-net wires it would cross per layer."""
+        c, clash = 0.0, {layer: 0 for layer in WIRE_LAYERS}
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
             for bx1, by1, bx2, by2 in others:  # a wire never lies across a board it does not serve
                 if min(x1, x2) < bx2 and max(x1, x2) > bx1 and min(y1, y2) < by2 and max(y1, y2) > by1:
                     c += 300
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
-            L = abs(x1 - x2) + abs(y1 - y2)
-            c += L + 2
-            n = int(round(L / h))
-            for k in range(1, n):
-                p = (round(x1 + (x2 - x1) * k / n, 2), round(y1 + (y2 - y1) * k / n, 2))
-                if p in ctx["pads"]:
-                    c += 8
-                elif p in ctx["holes"]:
-                    c += 0.6
+            c += abs(x1 - x2) + abs(y1 - y2) + 2
             lo_x, hi_x, lo_y, hi_y = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
+            for hx, hy, radius in ctx["blocked"]:
+                m = radius + WIRE_W / 2 + 0.3
+                if lo_x - m < hx < hi_x + m and lo_y - m < hy < hi_y + m:
+                    c += 1000
+            for hole, pin in holes_near(lo_x, lo_y, hi_x, hi_y, ctx):
+                if pin:
+                    c += 8 if strip_of(hole) in own else 1000
+                else:
+                    c += 0.6
             for bx1, by1, bx2, by2 in ctx["bodies"]:
                 ix = min(hi_x, bx2) - max(lo_x, bx1)
                 iy = min(hi_y, by2) - max(lo_y, by1)
                 inside = lambda q: bx1 < q[0] < bx2 and by1 < q[1] < by2
                 if ix >= 0 and iy >= 0 and not inside(a) and not inside(b):  # only an off-board pin starts in a body
-                    c += 60 + 10 * max(ix, iy)
-            for (u1, v1), (u2, v2) in ctx["used"]:
+                    c += 200 + 10 * max(ix, iy)
+            for (u1, v1), (u2, v2), layer, other in ctx["used"]:
                 if abs(y1 - y2) < 0.01 and abs(v1 - v2) < 0.01 and abs(y1 - v1) < 0.5:
                     c += 20 * max(0, min(hi_x, max(u1, u2)) - max(lo_x, min(u1, u2)))
                 elif abs(x1 - x2) < 0.01 and abs(u1 - u2) < 0.01 and abs(x1 - u1) < 0.5:
@@ -655,19 +775,26 @@ def route(a, b, ctx):
                 elif (abs(y1 - y2) < 0.01) != (abs(v1 - v2) < 0.01):
                     hx, hy = ((x1, x2), y1) if abs(y1 - y2) < 0.01 else ((u1, u2), v1)
                     vx, vy = (u1, (v1, v2)) if abs(y1 - y2) < 0.01 else (x1, (y1, y2))
-                    if min(hx) < vx < max(hx) and min(vy) < hy < max(vy):
+                    e = WIRE_W  # a corner resting on the other wire touches it too
+                    if min(hx) - e < vx < max(hx) + e and min(vy) - e < hy < max(vy) + e:
                         c += 1.5
-        return c
+                        if other != net:
+                            clash[layer] += 1
+        return c, clash
 
-    best = min(cands, key=cost)
-    return cost(best), best
+    best = (math.inf, None, None)
+    for path in cands:
+        c, clash = cost(path)
+        for i, layer in enumerate(WIRE_LAYERS):  # crossing a wire on the same layer would short it
+            best = min(best, (c + 1000 * clash[layer] + 0.5 * i, path, layer), key=lambda t: t[0])
+    return best
 
 
 def wire_lint(jumpers, ctx):
-    """Wires over part bodies or foreign pads, and wires of different nets lying on each other."""
+    """Wires over part bodies, and wires of different nets stacked on each other. DRC checks the copper."""
     out = []
-    segs = [(net, p, q) for net, _, _, path in jumpers for p, q in zip(path, path[1:])]
-    for net, ha, hb, path in jumpers:
+    segs = [(net, p, q) for net, _, _, path, _ in jumpers for p, q in zip(path, path[1:])]
+    for net, ha, hb, path, _ in jumpers:
         a, b = path[0], path[-1]
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
             for bx1, by1, bx2, by2 in ctx["bodies"]:
@@ -675,11 +802,6 @@ def wire_lint(jumpers, ctx):
                 if min(x1, x2) < bx2 and max(x1, x2) > bx1 and min(y1, y2) < by2 and max(y1, y2) > by1 \
                         and not inside(a) and not inside(b):
                     out.append(f"{net} wire crosses a part body near ({x1:.1f}, {y1:.1f})")
-            n = int(round((abs(x1 - x2) + abs(y1 - y2)) / (P / 2)))
-            for k in range(1, n):
-                q = (round(x1 + (x2 - x1) * k / n, 2), round(y1 + (y2 - y1) * k / n, 2))
-                if q in ctx["pads"]:
-                    out.append(f"{net} wire runs over a pad at {q}")
     for i, (n1, (x1, y1), (x2, y2)) in enumerate(segs):
         for n2, (u1, v1), (u2, v2) in segs[i + 1:]:
             if n1 == n2:
@@ -725,12 +847,26 @@ def outline(boxes):
     return [f'(gr_rect (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts") (uuid "{U()}"))']
 
 
-def drawing(jumpers):
-    out = []
-    for net, _, _, path in jumpers:
-        layer = LAYERS[group(net)]
-        for (x1, y1), (x2, y2) in zip(path, path[1:]):
-            out.append(f'(gr_line (start {x1:.4f} {y1:.4f}) (end {x2:.4f} {y2:.4f}) (stroke (width {WIRE_W}) (type solid)) (layer "{layer}") (uuid "{U()}"))')
+def segment(p, q, width, layer, code):
+    return (f'(segment (start {p[0]:.4f} {p[1]:.4f}) (end {q[0]:.4f} {q[1]:.4f}) (width {width}) '
+            f'(layer "{layer}") (net {code}) (uuid "{U()}"))')
+
+
+def copper(jumpers, strip_net, codes):
+    """Jumper wires with a via at each breadboard end, and one B.Cu clip per breadboard strip."""
+    out = [segment(p, q, WIRE_W, layer, codes[net]) for net, _, _, path, layer in jumpers for p, q in zip(path, path[1:])]
+    for net, ha, hb, _, _ in jumpers:
+        for h in (ha, hb):
+            if h[0] != "OFF":
+                x, y = hole_xy(h)
+                out.append(f'(via (at {x:.4f} {y:.4f}) (size {VIA_SIZE}) (drill {VIA_DRILL}) (layers "F.Cu" "B.Cu") '
+                           f'(net {codes[net]}) (uuid "{U()}"))')
+    for bd in BOARDS:
+        ends = {}
+        for c, r in holes_local():
+            ends.setdefault(strip_of((bd, c, r)), []).append(hole_xy((bd, c, r)))
+        for st, pts in ends.items():
+            out.append(segment(min(pts), max(pts), STRIP_W, STRIP_LAYER, codes.get(strip_net.get(st, ""), 0)))
     return out
 
 
@@ -751,25 +887,57 @@ def place_footprint(b, ref, pad_hole, fps):
     return re.sub(r'\(pad "([^"]+)" (\w+ \w+)\s*\(at ([\d.\-]+) ([\d.\-]+)(?: [\d.\-]+)?\)', pad_fix, b)
 
 
+# DRC checks that mean nothing on a breadboard; the script checks courtyards itself with TOL and ALLOWED_OVERLAPS
+IGNORED_DRC = ["solder_mask_bridge", "silk_overlap", "silk_over_copper", "courtyards_overlap",
+               "lib_footprint_mismatch", "lib_footprint_issues"]
+KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+
+
+def write_project(pro, nets):
+    """Netclasses that colour the jumpers by signal group, and the DRC severities for a breadboard."""
+    d = json.load(open(pro))
+    base = next(c for c in d["net_settings"]["classes"] if c["name"] == "Default")
+    base.update(track_width=WIRE_W, via_diameter=VIA_SIZE, via_drill=VIA_DRILL)
+    classes = [base]
+    for i, (name, (r, g, b)) in enumerate(GROUP_COLORS.items()):
+        classes.append(dict(base, name=name.capitalize(), priority=i, pcb_color=f"rgba({r}, {g}, {b}, 1.000)"))
+    d["net_settings"]["classes"] = classes
+    d["net_settings"]["netclass_patterns"] = [{"netclass": group(n).capitalize(), "pattern": n}
+                                              for n in sorted(nets) if n and not n.startswith("unconnected-")]
+    d["board"]["design_settings"]["rule_severities"].update({k: "ignore" for k in IGNORED_DRC})
+    json.dump(d, open(pro, "w"), indent=2)
+    open(pro, "a").write("\n")
+
+
+def drc(pcb):
+    """KiCad DRC on the written board: every violation and unconnected item, as text."""
+    out = pcb + ".drc.json"
+    __import__("subprocess").run([KICAD_CLI, "pcb", "drc", "--format", "json", "-o", out, pcb], capture_output=True, check=True)
+    d = json.load(open(out))
+    os.remove(out)
+    return [f"DRC {v['type']}: " + " | ".join(i["description"] for i in v["items"])
+            for v in d["violations"] + d["unconnected_items"] if v.get("severity", "error") != "ignore"]
+
+
 def ensure_layers(s):
-    for n in range(5, 10):
-        name = f"User.{n}"
-        if f'"{name}"' not in s:
-            s = s.replace('\t\t(45 "User.4" user)', f'\t\t(45 "User.4" user)\n\t\t({39 + 2 * (n - 1)} "{name}" user)', 1) \
-                if n == 5 else s.replace(f'"User.{n - 1}" user)', f'"User.{n - 1}" user)\n\t\t({39 + 2 * (n - 1)} "{name}" user)', 1)
+    """Four copper layers: jumpers on F.Cu and In1.Cu, breadboard holes and clips on B.Cu."""
+    if '"In1.Cu"' not in s:
+        # KiCad lists copper layers in stack order: F.Cu, In1.Cu, In2.Cu, B.Cu
+        s = s.replace('\t\t(2 "B.Cu" signal)', '\t\t(4 "In1.Cu" signal)\n\t\t(6 "In2.Cu" signal)\n\t\t(2 "B.Cu" signal)', 1)
+    s = re.sub(r'\n\t\t\((47|49|51|53|55) "User\.[5-9]" user\)', "", s)
     return re.sub(r'\(paper "[^"]+"\)', '(paper "A2")', s, count=1)
 
 
-def do_layout(src, dst):
+def do_layout(src, dst, reroute=False):
     s = ensure_layers(open(src).read())
     ORIGIN.update(board_positions(s))
     fps = parse_footprints(s)
     missing = (set(PLACE) | set(OFFBOARD)) - set(fps)
     assert not missing, missing
-    pad_hole, occupied, jumpers, problems = layout(fps)
-    bad, split = check(fps, pad_hole, jumpers)
-    problems += [f"strips joined with different nets: {sorted(g)}" for g in bad]
-    keep, parked = [], 0
+    codes = {name: int(n) for n, name in re.findall(r'^\t\(net (\d+) "([^"]*)"\)', s, re.M)}
+    old = [] if reroute else existing_wires(s, codes)
+    pad_hole, strip_net, jumpers, problems = layout(fps, old)
+    keep, parked, placed = [], 0, set()
     for a, e in top_blocks(s):
         b = s[a:e]
         if b.startswith(("(gr_", "(segment", "(via", "(arc", "(zone", f'(footprint "{FP_NAME}"')):
@@ -780,32 +948,47 @@ def do_layout(src, dst):
                 continue
             if ref in PLACE or ref in OFFBOARD:
                 b = place_footprint(b, ref, pad_hole, fps)
+                placed.add(ref)
             else:
                 b = re.sub(r'^(\(footprint "[^"]+"\s*\(layer "[^"]+"\)\s*\(uuid "[^"]+"\)\s*)\(at [^)]*\)',
                            lambda m: m.group(1) + f"(at {40 + 28 * (parked % 18)} {300 + 22 * (parked // 18)})", b, count=1)
                 parked += 1
+            if ref in BOX_MODELS:
+                b = set_model(b, f"${{KIPRJMOD}}/{MODEL_DIR}/{ref}.wrl")
         keep.append(b)
-    boards = [footprint_text(ref, title, ORIGIN[ref]) for ref, (title, _, _) in BOARDS.items()]
+    def net_of(bd):
+        def f(c, r):
+            net = strip_net.get(strip_of((bd, c, r)), "")
+            return (codes[net], net) if net else None
+        return f
+
+    boards = [footprint_text(ref, title, ORIGIN[ref], net_of(ref)) for ref, (title, _, _) in BOARDS.items()]
     head = s[: s.index("(", 1)]
-    open(dst, "w").write(head + "\n\t".join(keep + boards + [wires_footprint()] + drawing(jumpers) + annotations()
+    open(dst, "w").write(head + "\n\t".join(keep + boards + [wires_footprint(jumpers)] + copper(jumpers, strip_net, codes) + annotations()
                                             + outline(part_boxes(fps))) + "\n)\n")
     models = os.path.join(os.path.dirname(os.path.abspath(dst)), MODEL_DIR)
     os.makedirs(models, exist_ok=True)
     open(os.path.join(models, "Breadboard_830.wrl"), "w").write(breadboard_wrl())
     open(os.path.join(models, "jumpers.wrl"), "w").write(jumpers_wrl(jumpers))
-    print(f"placed {len(PLACE)} parts on {len(BOARDS)} boards, {len(OFFBOARD)} off board, {len(jumpers)} wires")
+    for ref, (height, color) in BOX_MODELS.items():
+        open(os.path.join(models, f"{ref}.wrl"), "w").write(box_wrl(fps[ref], height, color))
+    pro = os.path.splitext(dst)[0] + ".kicad_pro"
+    if os.path.exists(pro):
+        write_project(pro, codes)
+    problems += drc(dst)
+    kept = sum(1 for j in jumpers if j[3] in [w[3] for w in old])
+    print(f"placed {len(PLACE)} parts on {len(BOARDS)} boards, {len(OFFBOARD)} off board, "
+          f"{len(jumpers)} wires ({kept} kept, {len(jumpers) - kept} routed)")
     print("problems:", problems or "none")
     print("courtyard overlaps:", courtyard_overlaps(fps) or "none")
-    print("nets still split:", split or "none")
-    print("unplaced:", " ".join(sorted(set(fps) - set(PLACE) - set(OFFBOARD))) or "none")
-    return 1 if problems else 0
+    unplaced = sorted(set(fps) - placed)  # counted from the footprints written, not from PLACE
+    print("unplaced:", " ".join(unplaced) or "none")
+    return 1 if problems or unplaced else 0
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "footprint":
         open(f"{sys.argv[2]}/Breadboard_830.kicad_mod", "w").write(footprint_text() + "\n")
-    elif cmd == "theme":
-        json.dump(theme(), open(sys.argv[2], "w"), indent=2)
     else:
-        sys.exit(do_layout(sys.argv[2], sys.argv[3]))
+        sys.exit(do_layout(sys.argv[2], sys.argv[3], "--reroute" in sys.argv))
