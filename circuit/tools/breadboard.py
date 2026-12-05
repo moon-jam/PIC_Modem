@@ -5,6 +5,8 @@ Usage:
     python3 breadboard.py layout <in.kicad_pcb> <out> [--reroute]
         place the parts, keep the jumpers on the board that still join their net (all of them are
         rerouted with --reroute), route the missing ones, write the 3D models, and run KiCad DRC
+    python3 breadboard.py ibom <board.kicad_pcb>
+        write <board dir>/bom/ibom.html with Interactive HTML BOM, tracks colored by wire group
 
 The input board must already hold every footprint with its nets
 (Tools > Update PCB from Schematic). Each breadboard is a board-only footprint
@@ -892,6 +894,28 @@ def place_footprint(b, ref, pad_hole, fps):
 IGNORED_DRC = ["solder_mask_bridge", "silk_overlap", "silk_over_copper", "courtyards_overlap",
                "lib_footprint_mismatch", "lib_footprint_issues"]
 KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+KICAD_PYTHON = "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3"
+IBOM = os.path.expanduser("~/Documents/KiCad/9.0/3rdparty/plugins/org_openscopeproject_InteractiveHtmlBom/"
+                          "generate_interactive_bom.py")
+# Runs in the iBOM page after its own onload: iBOM draws only F.Cu and B.Cu tracks, so the inner-layer
+# jumpers become front tracks (and their F.Fab copies go), and each net gets its group color unless the
+# viewer picked one in the page.
+IBOM_JS = """<script>
+window.addEventListener("load", function () {
+  var inner = %s, colors = %s, drop = {};
+  var key = function (a, b) { return [a[0], a[1], b[0], b[1]].map(function (v) { return v.toFixed(2); }).join(); };
+  inner.forEach(function (t) {
+    pcbdata.tracks.F.push({start: [t[0], t[1]], end: [t[2], t[3]], width: %s, net: t[4]});
+    drop[key([t[0], t[1]], [t[2], t[3]])] = 1;
+  });
+  pcbdata.drawings.fabrication.F = pcbdata.drawings.fabrication.F.filter(function (d) {
+    return !(d.type === "segment" && drop[key(d.start, d.end)]);
+  });
+  settings.netColors = Object.assign(colors, settings.netColors);
+  resizeAll();
+});
+</script>
+"""
 
 
 def write_project(pro, nets):
@@ -987,9 +1011,29 @@ def do_layout(src, dst, reroute=False):
     return 1 if problems or unplaced else 0
 
 
+def do_ibom(pcb):
+    __import__("subprocess").run(
+        [KICAD_PYTHON, IBOM, "--no-browser", "--include-tracks", "--include-nets", "--show-fabrication",
+         "--layer-view", "FB", "--bom-view", "left-right", "--dest-dir", "bom", "--name-format", "ibom", pcb],
+        check=True, capture_output=True)
+    s = open(pcb).read()
+    codes = {name: int(n) for n, name in re.findall(r'^\t\(net (\d+) "([^"]*)"\)', s, re.M)}
+    inner = [[*p, *q, net] for net, _, _, path, layer in existing_wires(s, codes) if layer != "F.Cu"
+             for p, q in zip(path, path[1:])]
+    colors = {net: "#%02x%02x%02x" % GROUP_COLORS[group(net)] for net in codes if net and group(net)}
+    html = os.path.join(os.path.dirname(pcb), "bom", "ibom.html")
+    page = open(html).read()
+    assert "</body>" in page
+    open(html, "w").write(page.replace("</body>", IBOM_JS % (json.dumps(inner), json.dumps(colors), WIRE_W)
+                                       + "</body>", 1))
+    print(f"wrote {html}: {len(colors)} net colors, {len(inner)} inner-layer segments")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    if cmd == "footprint":
+    if cmd == "ibom":
+        do_ibom(sys.argv[2])
+    elif cmd == "footprint":
         open(f"{sys.argv[2]}/Breadboard_830.kicad_mod", "w").write(footprint_text() + "\n")
     else:
         sys.exit(do_layout(sys.argv[2], sys.argv[3], "--reroute" in sys.argv))
