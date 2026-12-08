@@ -135,11 +135,10 @@ TOL = 0.5
 # wire colour groups; each group is drawn on its own user layer
 POWER = {"+5V", "+12V"}
 GROUND = {"GND", "GND_12V"}
-LINE = {"/TIP", "Net-(T1-SA)", "Net-(C11-Pad2)", "Net-(U5-VO)", "Net-(D4-A)"}
 DIGITAL = {"/HOOK", "/LED_CD", "/LED_OH", "/MCLR", "/OSC1", "/OSC2", "/PGC", "/PGD", "/RX_CMP",
            "/TX_PWM", "/UART_RX", "/UART_TX", "Net-(D1-A)", "Net-(D2-A)", "Net-(Q1-B)", "Net-(D3-A)"}
 GROUP_COLORS = {"power": (220, 30, 30), "ground": (40, 40, 40), "digital": (20, 150, 60),
-                "analog": (240, 140, 0), "line": (150, 60, 200), "vref": (230, 190, 0)}
+                "analog": (30, 90, 220), "vref": (185, 185, 185)}  # white wire, drawn gray so it shows on white
 WIRE_W = 0.5
 # Copper model of a breadboard. Each hole is an undrilled B.Cu pad and each clip a B.Cu track, so a
 # jumper lying over an empty hole touches nothing. A jumper end is a via (the leg going into the hole).
@@ -163,8 +162,6 @@ def group(net):
         return "power"
     if net in GROUND:
         return "ground"
-    if net in LINE:
-        return "line"
     return "digital" if net in DIGITAL else "analog"
 
 
