@@ -8833,7 +8833,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
+		(lib_id "Device:C_Polarized_Small")
 		(at 177.8 62.23 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -8859,7 +8859,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 			(at 177.8 62.23 0)
 			(effects
 				(font
@@ -9677,7 +9677,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
+		(lib_id "Device:C_Polarized_Small")
 		(at 330.2 139.7 90)
 		(unit 1)
 		(exclude_from_sim no)
@@ -11439,7 +11439,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
+		(lib_id "Device:C_Polarized_Small")
 		(at 350.52 57.15 270)
 		(unit 1)
 		(exclude_from_sim no)
