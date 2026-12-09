@@ -656,10 +656,6 @@
         "pattern": "GND"
       },
       {
-        "netclass": "Ground",
-        "pattern": "GND_12V"
-      },
-      {
         "netclass": "Analog",
         "pattern": "Net-(BZ1-+)"
       },
@@ -718,10 +714,6 @@
       {
         "netclass": "Analog",
         "pattern": "Net-(R7-Pad1)"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "Net-(T1-SA)"
       },
       {
         "netclass": "Analog",
