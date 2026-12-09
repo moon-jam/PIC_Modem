@@ -138,7 +138,7 @@ GROUND = {"GND", "GND_12V"}
 DIGITAL = {"/HOOK", "/LED_CD", "/LED_OH", "/MCLR", "/OSC1", "/OSC2", "/PGC", "/PGD", "/RX_CMP",
            "/TX_PWM", "/UART_RX", "/UART_TX", "Net-(D1-A)", "Net-(D2-A)", "Net-(Q1-B)", "Net-(D3-A)"}
 GROUP_COLORS = {"power": (220, 30, 30), "ground": (40, 40, 40), "digital": (20, 150, 60),
-                "analog": (30, 90, 220), "vref": (185, 185, 185)}  # white wire, drawn gray so it shows on white
+                "analog": (30, 90, 220), "vref": (185, 185, 185)}  # white wire, gray in 2D so it shows on white
 WIRE_W = 0.5
 # Copper model of a breadboard. Each hole is an undrilled B.Cu pad and each clip a B.Cu track, so a
 # jumper lying over an empty hole touches nothing. A jumper end is a via (the leg going into the hole).
@@ -326,16 +326,20 @@ def breadboard_wrl():
 
 def jumpers_wrl(jumpers):
     """Flat solid-core jumpers lying on the breadboards, in their 2D colours."""
-    h, boxes = WIRE_W / 2, []
+    boxes = []
     for net, _, _, path, layer in jumpers:
         z = BOARD_TOP + WIRE_W * WIRE_LAYERS.index(layer)  # an inner-layer wire lies over the wires it crosses
+        looks = [(WIRE_W / 2, WIRE_W, GROUP_COLORS[group(net)])]
+        if group(net) == "vref":  # true white with a dark rim, or it vanishes on the white breadboard
+            looks = [(WIRE_W / 2, WIRE_W, (245, 245, 245)), (WIRE_W / 2 + 0.15, WIRE_W * 0.8, GROUP_COLORS["ground"])]
         for (xa, ya), (xb, yb) in zip(path, path[1:]):
             L = math.hypot(xb - xa, yb - ya) or 1
-            dx, dy = (xb - xa) / L * h, (yb - ya) / L * h  # half a wire width along the wire
-            nx, ny = -dy, dx
-            corners = ((xa - dx + nx, ya - dy + ny), (xb + dx + nx, yb + dy + ny),
-                       (xb + dx - nx, yb + dy - ny), (xa - dx - nx, ya - dy - ny))
-            boxes.append((corners, z, z + WIRE_W, GROUP_COLORS[group(net)]))
+            for h, height, color in looks:
+                dx, dy = (xb - xa) / L * h, (yb - ya) / L * h  # half a wire width along the wire
+                nx, ny = -dy, dx
+                corners = ((xa - dx + nx, ya - dy + ny), (xb + dx + nx, yb + dy + ny),
+                           (xb + dx - nx, yb + dy - ny), (xa - dx - nx, ya - dy - ny))
+                boxes.append((corners, z, z + height, color))
     return vrml(boxes)
 
 
