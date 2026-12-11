@@ -1,0 +1,2 @@
+pyserial>=3.5
+numpy>=1.21    # only needed to analyse WAV files in the DTMF melody tab
