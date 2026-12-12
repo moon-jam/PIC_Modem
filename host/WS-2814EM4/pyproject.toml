@@ -1,0 +1,13 @@
+[project]
+name = "ws-2814em4-gui"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.1",
+    "pyserial>=3.5",
+]
+
+[tool.uv]
+package = false
+# Homebrew's Python has no tkinter. uv's own builds bundle it.
+python-preference = "only-managed"
