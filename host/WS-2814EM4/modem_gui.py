@@ -172,7 +172,7 @@ class Modem:
 
     # -- reader thread -----------------------------------------------------
     def _read_loop(self):
-        buf = b""
+        buf, last_cr = b"", False
         while not self._stop.is_set():
             try:
                 data = self.ser.read(self.ser.in_waiting or 1)
@@ -184,19 +184,22 @@ class Modem:
             if not data:
                 # In data mode, show partial lines (e.g. a remote "login: " prompt)
                 if self.data_mode and buf:
-                    self._handle_line(buf.decode("latin-1"))
-                    buf = b""
+                    self._handle_line(buf.decode("latin-1"), end="")
+                    buf, last_cr = b"", False
                 continue
             buf += data
             while True:
                 m = re.search(rb"[\r\n]", buf)
                 if not m:
                     break
-                line, buf = buf[:m.start()], buf[m.end():]
-                if line.strip():
-                    self._handle_line(line.decode("latin-1").strip())
+                line, sep, buf = buf[:m.start()], m.group(), buf[m.end():]
+                crlf = last_cr and sep == b"\n" and not line  # LF of a CRLF pair
+                last_cr = sep == b"\r"
+                if line.strip() or (self.data_mode and not crlf):
+                    self._handle_line(line.decode("latin-1"))
 
-    def _handle_line(self, text):
+    def _handle_line(self, raw, end="\n"):
+        text = raw.strip()
         kind = "data" if self.data_mode else "rx"
         if text.startswith("CONNECT"):
             self.data_mode, kind = True, "rx"
@@ -215,7 +218,7 @@ class Modem:
                     self._done.set()
             if pend["quiet"]:
                 return
-        self.on_event(kind, text)
+        self.on_event(kind, raw + end if kind == "data" else text)
 
     @staticmethod
     def _is_final(text):
@@ -1213,12 +1216,18 @@ class ModemGUI:
     def _log(self, kind, text):
         if kind == "echo" and not self.echo_var.get():
             return
-        prefix = {"tx": ">> ", "rx": "<< ", "echo": "   ", "urc": "<< ", "data": "",
+        prefix = {"tx": ">> ", "rx": "<< ", "echo": "   ", "urc": "<< ",
                   "info": "-- ", "err": "!! "}.get(kind, "")
         self.term.config(state=tk.NORMAL)
-        if self.ts_var.get():
+        line_start = self.term.index("end-1c").endswith(".0")
+        if kind != "data":
+            text = prefix + text + "\n"
+            if not line_start:  # finish a partial line of remote data first
+                self.term.insert(tk.END, "\n")
+                line_start = True
+        if self.ts_var.get() and line_start:
             self.term.insert(tk.END, datetime.datetime.now().strftime("%H:%M:%S.%f")[:-3] + " ", "ts")
-        self.term.insert(tk.END, prefix + text + "\n", kind)
+        self.term.insert(tk.END, text, kind)
         lines = int(self.term.index("end-1c").split(".")[0])
         if lines > self.MAX_LOG_LINES:
             self.term.delete("1.0", f"{lines - self.MAX_LOG_LINES}.0")
