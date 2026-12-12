@@ -1,9 +1,6 @@
 """
 Dial-up Modem GUI - terminal and control panel for analog (RJ11 / PSTN)
 Hayes AT-command modems.
-
-Requirements: Python 3.8+, pyserial  (pip install pyserial)
-Run:          python modem_gui.py
 """
 
 import datetime
@@ -823,7 +820,7 @@ class ModemGUI:
         if isinstance(res, Exception):
             msg = str(res)
             if isinstance(res, ImportError):
-                msg = "分析 WAV 需要 numpy，請執行：pip install numpy"
+                msg = "分析 WAV 需要 numpy，請執行：uv sync"
             self.dtmf_info.set("載入失敗。")
             messagebox.showerror(APP_TITLE, msg)
             return

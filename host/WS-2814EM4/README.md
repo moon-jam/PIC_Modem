@@ -4,12 +4,15 @@
 
 ## 執行
 
+先安裝 [uv](https://docs.astral.sh/uv/getting-started/installation/)，再到這個資料夾執行：
+
 ```
-pip install -r requirements.txt
-python modem_gui.py
+uv run modem_gui.py
 ```
 
-需要 Python 3.8 以上和 pyserial。numpy 只有分析 WAV 檔時才需要。預設選 COM4、115200 baud，可以在工具列改。
+第一次執行時，uv 會下載 Python 3.13，並把套件裝進 `.venv`。這個 Python 內含 tkinter，不用另外裝。
+
+預設是 115200 baud。Windows 預設選 COM4。macOS 的埠名類似 `/dev/cu.usbserial-*`，要自己從選單選。
 
 ## 分頁
 
@@ -80,3 +83,4 @@ PIC modem 是 V.21 300 baud 的主叫端。WS-2814EM4 當接聽端：
 | --- | --- |
 | `modem_gui.py` | GUI 和序列埠／AT 指令層 |
 | `dtmf_music.py` | MIDI／WAV 解析、旋律擷取、按鍵序列轉換和播放排程 |
+| `pyproject.toml`、`uv.lock` | Python 版本和套件 |
