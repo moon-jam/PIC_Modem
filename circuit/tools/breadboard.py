@@ -34,7 +34,7 @@ BOARDS = {
     "BB1": ("MCU", R5V, (40, 45)),
     "BB2": ("RX", R5V, (40, 113)),
     "BB3": ("TX", R5V, (40, 181)),
-    "BB4": ("Line", {"T+": "+5V", "T-": "GND", "B-": "GND_12V", "B+": "+12V"}, (40, 249)),
+    "BB4": ("Line", {"T+": "+5V", "T-": "GND", "B-": "GND", "B+": "+12V"}, (40, 249)),
 }
 
 # ref -> (board, col, row of pad 1, rotation, {pad: (col, row)} for bent legs)
@@ -77,7 +77,7 @@ PLACE = {
     # TX: VREF divider, U2, Sallen-Key and RC filter, hybrid
     "R4": ("BB3", 32, "B+", 90, {}),
     "R5": ("BB3", 29, "i", 270, {}),
-    "C5": ("BB3", 27, "j", 270, {}),
+    "C5": ("BB3", 27, "j", 270, {"2": (27, "B-")}),
     "U2": ("BB3", 30, "f", 90, {}),
     "C9": ("BB3", 33, "T+", 270, {"2": (33, "T-")}),
     "R8": ("BB3", 37, "h", 180, {}),
@@ -98,6 +98,7 @@ PLACE = {
     "R10": ("BB4", 53, "c", 180, {}),
     "C10": ("BB4", 56, "T+", 270, {}),
     "C11": ("BB4", 58, "c", 0, {}),
+    "R25": ("BB4", 59, "d", 0, {}),
     "J5": ("BB4", 40, "g", 90, {}),
     "D4": ("BB4", 40, "B+", 90, {}),
     "C19": ("BB4", 44, "B+", 90, {}),
@@ -113,19 +114,18 @@ REGIONS = [
     ("BB2", 39, 48, "top", "Comparator"), ("BB2", 17, 27, "bot", "Band-pass stage 1"),
     ("BB2", 29, 35, "bot", "Buzzer"),
     ("BB3", 34, 46, "top", "Hybrid"), ("BB3", 26, 33, "bot", "VREF"), ("BB3", 34, 45, "bot", "TX filter"),
-    ("BB4", 48, 58, "top", "Hook relay driver"), ("BB4", 39, 53, "bot", "12 V line feeder"),
+    ("BB4", 48, 62, "top", "Hook relay driver"), ("BB4", 39, 53, "bot", "12 V line feeder"),
 ]
 LABEL_LAYER = "F.SilkS"
 
 # ref -> (board, x, y, rotation) relative to hole a1; wired with Dupont leads
 OFFBOARD = {
-    "T1": ("BB3", 182, 22, 0),
     "K1": ("BB4", 182, 2, 0),
     "J3": ("BB4", 186, 24, 0),
 }
 
 # parts with no stock 3D model get a plain box over their courtyard: ref -> (height mm, colour)
-BOX_MODELS = {"T1": (12.0, (70, 70, 70)), "J3": (13.0, (225, 225, 220))}
+BOX_MODELS = {"J3": (13.0, (225, 225, 220))}
 
 # The 22p caps stand next to the upright HC-49 can; only the courtyard margins touch.
 ALLOWED_OVERLAPS = {"C1/Y1", "C2/Y1", "U1/Y1"}  # the crystal can clears the DIP pins by 0.2 mm
@@ -134,7 +134,7 @@ TOL = 0.5
 
 # wire colour groups; each group is drawn on its own user layer
 POWER = {"+5V", "+12V"}
-GROUND = {"GND", "GND_12V"}
+GROUND = {"GND"}
 DIGITAL = {"/HOOK", "/LED_CD", "/LED_OH", "/MCLR", "/OSC1", "/OSC2", "/PGC", "/PGD", "/RX_CMP",
            "/TX_PWM", "/UART_RX", "/UART_TX", "Net-(D1-A)", "Net-(D2-A)", "Net-(Q1-B)", "Net-(D3-A)"}
 GROUP_COLORS = {"power": (220, 30, 30), "ground": (40, 40, 40), "digital": (20, 150, 60),
