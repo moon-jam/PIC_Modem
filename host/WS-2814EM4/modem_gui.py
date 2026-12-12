@@ -924,7 +924,7 @@ class ModemGUI:
             _, final = m.command("ATX4DT;", 15)
             if stop.is_set():
                 m.command("ATH0")
-                return 0, len(plan), True
+                return 0, len(plan), True, 0
             if not (final or "").startswith(("NO DIALTONE", "NO DIAL TONE")):
                 m.command("ATH0")
                 if final == "OK":
