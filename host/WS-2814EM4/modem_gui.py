@@ -64,6 +64,7 @@ SPEAKER_VOLUMES = {"Very low (L0)": "L0", "Low (L1)": "L1", "Medium (L2)": "L2",
 
 # Handshake settings for Rockwell-style modems (WS-2814EM4): %B = line speed,
 # N0/N1 = fixed / auto-negotiate, B0/B1 = ITU / Bell at 1200 and 300 bps,
+# B2 with %B1200 = V.23 (the answerer sends 1200 bps, the caller 75),
 # \N = error correction, %C = data compression.
 # (label, %B speed, B setting)
 HS_SPEEDS = [
@@ -74,6 +75,7 @@ HS_SPEEDS = [
     ("9600  V.32 / V.32bis", "9600", "B0"), ("7200  V.32bis", "7200", "B0"),
     ("4800  V.32", "4800", "B0"), ("2400  V.22bis", "2400", "B0"),
     ("1200  V.22 (ITU)", "1200", "B0"), ("1200  Bell 212A", "1200", "B1"),
+    ("1200/75  V.23", "1200", "B2"),
     ("300  V.21 (ITU)", "300", "B0"), ("300  Bell 103", "300", "B1"),
 ]
 HS_EC = {"V.42 / MNP 自動協商 (\\N3，預設)": "\\N3", "無錯誤校正 (\\N0)": "\\N0",
