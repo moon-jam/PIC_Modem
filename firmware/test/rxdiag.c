@@ -17,6 +17,8 @@
 #include <stdint.h>
 #include "../src/modem.h"
 
+extern volatile uint8_t tx_on;      /* test/modem_diag.c: send our 980/1180 Hz tone */
+
 #pragma config OSC = HSPLL, FCMEN = OFF, IESO = OFF, PWRT = ON, WDT = OFF
 #pragma config PBADEN = OFF, CCP2MX = PORTC, MCLRE = ON, LVP = OFF, XINST = OFF
 

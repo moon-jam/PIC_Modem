@@ -24,6 +24,5 @@ void v22_stop(void);                /* hang up: silence, stop sampling */
 uint8_t v22_poll(uint16_t now);     /* run the receiver and handshake; returns the state */
 uint8_t v22_put(uint8_t c);         /* queue a byte to send, 0 if full */
 int16_t v22_get(void);              /* next received byte, -1 if none */
-void v22_flush(void);               /* drop received bytes */
 
 #endif

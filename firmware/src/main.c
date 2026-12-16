@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include "modem.h"
 #include "v22.h"
+#include "v23.h"
 
 #pragma config OSC = HSPLL, FCMEN = OFF, IESO = OFF, PWRT = ON, WDT = OFF
 #pragma config PBADEN = OFF, CCP2MX = PORTC, MCLRE = ON, LVP = OFF, XINST = OFF
@@ -26,23 +27,32 @@ static char msg[MSG_MAX + 2];
 static uint8_t mlen, msend, msent;  /* msend != 0: msg[msent..msend) still to queue */
 static uint8_t rx_last;             /* last byte received from the line */
 
-/* ATD listens for both answerers: a V.21 one (1650 Hz) or a V.22 one (2400 Hz
- * unscrambled binary 1). Whichever shows up first decides the call. */
-static uint8_t v22, v22_state;      /* v22: this call is V.22 at 1200 bit/s */
+static uint8_t v22_state;
+static const char *const connect_msg[] = {
+    [V21] = "CONNECT 300", [V22] = "CONNECT 1200", [V23] = "CONNECT 1200/75"
+};
 
 static uint8_t lput(uint8_t c)
 {
-    return v22 ? v22_put(c) : line_put(c);
+    return proto == V22 ? v22_put(c) : line_put(c);
 }
 
 static int16_t lget(void)
 {
-    return v22 ? v22_get() : line_get();
+    return proto == V22 ? v22_get() : proto == V23 ? v23_get() : line_get();
 }
 
-static uint8_t connected(void)
+static uint8_t carrier_lost(void)
 {
-    return v22 ? v22_state == V22_DATA : tx_on && carrier;
+    switch (proto) {
+    case V21:
+        return !carrier;
+    case V22:
+        return v22_state == V22_LOST;
+    case V23:
+        return !v23_cd;
+    }
+    return 0;
 }
 
 static void put(char c)
@@ -62,12 +72,20 @@ static void say(const char *s)
     put('\n');
 }
 
+static void set_proto(uint8_t p)
+{
+    proto = p;
+    since = now;
+    if (p != V22)
+        v22_stop();
+    if (p != V23)
+        v23_stop();
+    CCP2IE = p != V22;             /* V.22 receives through the ADC: no interrupt per RX_CMP edge */
+}
+
 static void hangup(void)
 {
-    tx_on = 0;
-    v22_stop();
-    v22 = 0;
-    CCP2IE = 1;                     /* V.21 receiver back on */
+    set_proto(NONE);
     HOOK = LED_OH = 0;
     mode = COMMAND;
     mlen = msend = msent = 0;
@@ -75,9 +93,9 @@ static void hangup(void)
 
 static void online(void)
 {
-    line_flush();
-    v22_flush();
-    say(v22 ? "CONNECT 1200" : "CONNECT 300");
+    while (lget() >= 0)
+        ;
+    say(connect_msg[proto]);
     mode = ONLINE;
 }
 
@@ -112,11 +130,12 @@ static void command(void)
         case 'd':       /* the number is ignored: the line goes straight to the remote modem */
             HOOK = LED_OH = 1;
             mode = DIALING;
-            since = now;
+            set_proto(NONE);
             v22_start(now);
+            v23_start();
             return;
         case 'o':
-            if (!connected())
+            if (proto == NONE)      /* carrier_lost() hangs up a call whose carrier is gone */
                 goto error;
             online();
             return;
@@ -179,20 +198,18 @@ void main(void)
             if (c >= 0) {               /* any key aborts the call */
                 hangup();
                 say("NO CARRIER");
-            } else if (v22) {               /* V.22 handshake runs in v22_poll */
-                if (v22_state == V22_DATA)
-                    online();
-            } else if (!tx_on) {
-                if (carrier) {              /* V.21 answerer */
-                    v22_stop();
-                    tx_on = 1, since = now;
-                } else if (v22_state >= V22_GAP && v22_state != V22_LOST)
-                    v22 = 1, CCP2IE = 0;    /* V.22 answerer (its USB1 was heard): V.21 RX off, saves ISR time */
+            } else if (proto == NONE) {
+                if (carrier)
+                    set_proto(V21);
+                else if (v23_cd)
+                    set_proto(V23);
+                else if (v22_state >= V22_GAP && v22_state != V22_LOST)
+                    set_proto(V22);            /* its USB1 was heard; v22_poll runs the handshake */
                 else if (now - since >= DIAL_WAIT) {
                     hangup();
                     say("NO CARRIER");
                 }
-            } else if (now - since >= HANDSHAKE)
+            } else if (proto == V22 ? v22_state == V22_DATA : now - since >= HANDSHAKE)
                 online();
             break;
         case ONLINE:
@@ -254,7 +271,7 @@ void main(void)
             break;
         }
 
-        if ((tx_on && !carrier) || (v22 && v22_state == V22_LOST)) {
+        if (carrier_lost()) {
             hangup();
             say("NO CARRIER");
         }

@@ -1,34 +1,33 @@
-/* V.23 receive bench on a PC: can the PIC board receive V.23 mode 2 (1200 bit/s, mark
- * 1300 Hz, space 2100 Hz) through its analog path and comparator, with the CCP2 capture
- * kind of demodulator the V.21 code uses?
+/* V.23 receive bench on a PC: runs src/v23.c (the PIC code) on the edges the board's
+ * analog path and comparator make from a V.23 mode 2 answerer (1200 bit/s, mark 1300 Hz,
+ * space 2100 Hz).
  *
  *   cc -O2 -o v23sim tools/v23sim.c -lm      (or MSVC: cl /O2 tools\v23sim.c)
- *   ./v23sim [--filter old|v22|v23] [--noise mV] [--amp V] [--echo r] [--df Hz] [--ppm n]
+ *   ./v23sim [--old-filter] [--noise mV] [--amp V] [--echo r] [--df Hz] [--ppm n]
  *            [--chars n] [--hyst mV] [--sweep]
  *
- * Sender (the commercial modem): phase-continuous FSK, async 8N1 random characters with
- * random idle gaps. Our own 75 bit/s back channel (390/450 Hz) goes out through the board's
- * TX filter and leaks back through the hybrid (--echo).
+ * Answerer (like the commercial modem): 3 s of 2100 Hz answer tone, 1300 Hz mark, then
+ * async 8N1 random characters with random idle gaps, phase-continuous FSK. Our own 75 bit/s
+ * back channel (390/450 Hz) goes out through the board's TX filter and leaks back through
+ * the hybrid (--echo).
  *
  * Analog model at 1 MHz: HYB_OUT = line + echo * TX_OUT + noise -> two MFB band-pass stages
  * (U3) -> LM393 with hysteresis (R21 10k / R22 470k: about +/-52 mV) -> edge times rounded to
- * TMR1 ticks (10 MHz).
- *
- * PIC demodulator (what the firmware would do, integer only): CCP2 captures every edge
- * (the ISR flips rising/falling). Edges closer than 150 us to the last kept one are chatter
- * and dropped. At each kept edge, the last two half periods together are one full period:
- * longer than a 1700 Hz period is mark, shorter is space (using full periods cancels the
- * comparator's uneven duty). A software UART samples that level in the 19531.25 Hz ISR. */
+ * TMR1 ticks (10 MHz), each one fed to v23_isr_edge(); v23_isr_tick() runs at the PIC's
+ * 19531.25 Hz interrupt rate. */
 #define _USE_MATH_DEFINES
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "../src/v23.c"
+
 #define FA 1000000.0                    /* analog simulation rate */
-#define FCY 10000000.0                  /* TMR1 */
 #define FISR 19531.25                   /* the PIC's sample interrupt */
 #define BAUD 1200.0
+#define ANS 3.0
+#define LEAD 240
 
 static double frand(void) { return (rand() + 0.5) / (RAND_MAX + 1.0); }
 static double gauss(void) { return sqrt(-2 * log(frand())) * cos(2 * M_PI * frand()); }
@@ -56,17 +55,31 @@ static biquad mfb(double r1, double r2, double r3, double c)
 }
 
 typedef struct {
-    const char *filter;
+    int old_filter;
     double noise_mv, amp, echo, df, ppm, hyst_mv;
     int chars;
 } config;
 
-/* one run: returns characters wrong or missing */
-static int run(const config *c, int verbose)
+/* longest common subsequence: wrong characters = sent minus this */
+static int lcs_len(const unsigned char *a, int na, const unsigned char *b, int nb)
 {
-    double r1 = 27e3, r2 = 56e3, r3 = 1.5e3;
-    if (!strcmp(c->filter, "v22")) { r1 = 10e3; r2 = 22e3; r3 = 3.3e3; }
-    if (!strcmp(c->filter, "v23")) { r1 = 10e3; r2 = 22e3; r3 = 7.5e3; }
+    int *row = calloc(nb + 1, sizeof *row), i, j, len;
+    for (i = 0; i < na; i++) {
+        int diag = 0;
+        for (j = 0; j < nb; j++) {
+            int up = row[j + 1];
+            row[j + 1] = a[i] == b[j] ? diag + 1 : up > row[j] ? up : row[j];
+            diag = up;
+        }
+    }
+    len = row[nb];
+    free(row);
+    return len;
+}
+
+static int simulate(const config *c, int verbose)
+{
+    double r1 = c->old_filter ? 27e3 : 10e3, r2 = c->old_filter ? 56e3 : 22e3, r3 = c->old_filter ? 1.5e3 : 5.6e3;
     biquad bp1 = mfb(r1, r2, r3, 10e-9), bp2 = mfb(r1, r2, r3, 10e-9);
     /* TX path for the echo: R6/C6 then Sallen-Key (as in v22sim) */
     double sk_w = 1 / (10e3 * sqrt(6.8e-9 * 3.3e-9)), sk_q = sqrt(6.8e-9 * 3.3e-9) / (2 * 3.3e-9);
@@ -76,9 +89,9 @@ static int run(const config *c, int verbose)
     /* the characters to send: 8N1, each followed by 0..3 idle bits */
     int n = c->chars, i;
     unsigned char *sent = malloc(n);
-    int nbits = 40 + n * 13, nb = 0;
+    int nbits = LEAD + n * 13 + 20, nb = 0;
     unsigned char *bits = malloc(nbits);
-    for (i = 0; i < 40; i++) bits[nb++] = 1;                    /* carrier first */
+    for (i = 0; i < LEAD; i++) bits[nb++] = 1;
     for (i = 0; i < n; i++) {
         int b, gap = rand() % 4;
         sent[i] = (unsigned char)(32 + rand() % 95);
@@ -89,26 +102,19 @@ static int run(const config *c, int verbose)
     }
     for (i = 0; i < 20; i++) bits[nb++] = 1;
 
-    double tbit = 1 / (BAUD * (1 + c->ppm * 1e-6)), total = nb * tbit;
-    double ph = 0, ph75 = 0, t;
+    double tbit = 1 / (BAUD * (1 + c->ppm * 1e-6)), total = ANS + nb * tbit;
+    double ph = 0, ph75 = 0, t, next_isr = 0, cd_at = -1;
     long steps = (long)(total * FA), s;
     int cmp = 0;                         /* comparator output */
     double prev_x = 0, hyst = c->hyst_mv * 1e-3;
+    unsigned char *got = malloc(n + 100);
+    int ngot = 0, v;
 
-    /* PIC side */
-    long last_edge = -1, half_prev = 0;
-    int level = 1;                       /* demodulated: 1 mark */
-    double next_isr = 0;
-    /* UART */
-    int ustate = -1, ubits = 0, ucount = 0; unsigned uacc = 0;
-    unsigned char *got = malloc(n + 100); int ngot = 0;
-    unsigned phase = 0;                  /* 16-bit bit-time accumulator, as the firmware does */
-    const unsigned inc = (unsigned)(65536.0 * BAUD / FISR + 0.5);
-
+    v23_start();
     for (s = 0; s < steps; s++) {
         t = s / FA;
-        int bi = (int)(t / tbit);
-        double f = (bits[bi < nb ? bi : nb - 1] ? 1300 : 2100) + c->df;
+        int bi = (int)((t - ANS) / tbit);
+        double f = (t < ANS ? 2100 : bits[bi < nb ? bi : nb - 1] ? 1300 : 2100) + c->df;
         ph += 2 * M_PI * f / FA;
         double line = c->amp * sin(ph);
         /* our back channel: 75 bit/s alternating pattern on 390/450 Hz, ~1 V at TX_OUT */
@@ -125,68 +131,39 @@ static int run(const config *c, int verbose)
         else if (cmp && x < -hyst) newcmp = 0;
         if (newcmp != cmp) {
             double lvl = newcmp ? hyst : -hyst, frac = (lvl - prev_x) / (x - prev_x);
-            long tick = (long)((s - 1 + frac) / FA * FCY);         /* TMR1 capture */
+            v23_isr_edge((uint16_t)(long)((s - 1 + frac) / FA * FCY));
             cmp = newcmp;
-            if (last_edge < 0) last_edge = tick;
-            else {
-                long half = tick - last_edge;
-                if (half >= (long)(FCY * 150e-6)) {                 /* else chatter: drop */
-                    long full = half + half_prev;
-                    if (half_prev > 0 && full < (long)(FCY / 900))  /* in band */
-                        level = full > (long)(FCY / 1700) ? 1 : 0;
-                    half_prev = half;
-                    last_edge = tick;
-                }
-            }
         }
         prev_x = x;
 
-        /* the PIC's sample interrupt: software UART on the demodulated level */
         if (t >= next_isr) {
             next_isr += 1 / FISR;
-            if (ustate < 0) {                                       /* idle: wait for a start bit */
-                if (level == 0) { ustate = 0; phase = 32768 - inc; ubits = 0; uacc = 0; ucount = 0; }
-            } else {
-                unsigned np = (phase + inc) & 0xFFFF;
-                int tick_bit = np < phase;                          /* wrapped: middle of a bit */
-                phase = np;
-                if (tick_bit) {
-                    if (ucount == 0) {                              /* middle of the start bit */
-                        if (level != 0) ustate = -1;                /* a glitch, not a start */
-                    } else if (ucount <= 8) uacc |= (unsigned)level << (ucount - 1);
-                    else {
-                        if (level == 1 && ngot < n + 100) got[ngot++] = (unsigned char)uacc;
-                        ustate = -1;
-                    }
-                    ucount++;
-                }
-            }
+            v23_isr_tick();
+            if (v23_cd && cd_at < 0) cd_at = t;
+            while ((v = v23_get()) >= 0 && ngot < n + 100) got[ngot++] = (unsigned char)v;
         }
     }
 
-    /* compare: in order, counting what is missing or different */
-    int bad = 0, j = 0;
-    for (i = 0; i < n; i++) {
-        if (j < ngot && got[j] == sent[i]) { j++; continue; }
-        bad++;
-        if (j + 1 < ngot && got[j + 1] == sent[i]) j += 2;          /* an extra byte crept in */
-        else if (j < ngot && i + 1 < n && got[j] == sent[i + 1]) {} /* this one was lost */
-        else j++;
+    int bad = cd_at >= 0 && cd_at < ANS ? n : n - lcs_len(sent, n, got, ngot);
+    if (verbose) {
+        printf("filter %s noise %5.1f mV amp %.2f V echo %.2f df %+4.0f Hz %+5.0f ppm hyst %3.0f mV: ",
+               c->old_filter ? "old" : "new", c->noise_mv, c->amp, c->echo, c->df, c->ppm, c->hyst_mv);
+        if (cd_at < 0)
+            printf("no carrier, ");
+        else
+            printf("carrier at %+.3f s, ", cd_at - ANS);
+        printf("%d/%d characters wrong (%d received)\n", bad, n, ngot);
     }
-    if (verbose)
-        printf("filter %-3s noise %5.1f mV amp %.2f V echo %.2f df %+4.0f Hz %+5.0f ppm hyst %3.0f mV: "
-               "%d/%d characters wrong (%d received)\n",
-               c->filter, c->noise_mv, c->amp, c->echo, c->df, c->ppm, c->hyst_mv, bad, n, ngot);
     free(sent); free(bits); free(got);
     return bad;
 }
 
 int main(int argc, char **argv)
 {
-    config c = { "old", 5, 0.7, 0.2, 0, 0, 52, 1000 };
+    config c = { 0, 5, 0.7, 0.2, 0, 0, 52, 1000 };
     int sweep = 0, i;
     for (i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--filter") && i + 1 < argc) c.filter = argv[++i];
+        if (!strcmp(argv[i], "--old-filter")) c.old_filter = 1;
         else if (!strcmp(argv[i], "--noise") && i + 1 < argc) c.noise_mv = atof(argv[++i]);
         else if (!strcmp(argv[i], "--amp") && i + 1 < argc) c.amp = atof(argv[++i]);
         else if (!strcmp(argv[i], "--echo") && i + 1 < argc) c.echo = atof(argv[++i]);
@@ -198,19 +175,18 @@ int main(int argc, char **argv)
         else { fprintf(stderr, "unknown option %s\n", argv[i]); return 2; }
     }
     srand(1);
-    if (!sweep) return run(&c, 1) ? 1 : 0;
+    if (!sweep) return simulate(&c, 1) ? 1 : 0;
 
-    const char *filters[] = { "old", "v22", "v23" };
     double noises[] = { 5, 50, 100, 150, 200 };   /* in a 4 kHz band; signal 0.7 V peak = 0.5 V rms */
-    for (int f = 0; f < 3; f++) {
+    for (int f = 1; f >= 0; f--) {
         config k = c;
-        k.filter = filters[f];
-        for (int z = 0; z < 5; z++) { k.noise_mv = noises[z]; srand(1); run(&k, 1); }
+        k.old_filter = f;
+        for (int z = 0; z < 5; z++) { k.noise_mv = noises[z]; srand(1); simulate(&k, 1); }
         k.noise_mv = 5;
-        k.amp = 0.15; srand(1); run(&k, 1); k.amp = 0.7;
-        k.df = 15; srand(1); run(&k, 1); k.df = -15; srand(1); run(&k, 1); k.df = 0;
-        k.ppm = 500; srand(1); run(&k, 1); k.ppm = 0;
-        k.echo = 1.0; srand(1); run(&k, 1); k.echo = 0.2;
+        k.amp = 0.15; srand(1); simulate(&k, 1); k.amp = 0.7;
+        k.df = 15; srand(1); simulate(&k, 1); k.df = -15; srand(1); simulate(&k, 1); k.df = 0;
+        k.ppm = 500; srand(1); simulate(&k, 1); k.ppm = 0;
+        k.echo = 1.0; srand(1); simulate(&k, 1); k.echo = 0.2;
     }
     return 0;
 }

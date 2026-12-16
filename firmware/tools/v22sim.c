@@ -141,7 +141,7 @@ int main(int argc, char **argv)
     biquad tx2 = bq_make(0, 0, sk_w * sk_w, sk_w / sk_q, sk_w * sk_w, sk_w / (2 * M_PI));
     biquad bp1, bp2;
     if (old_filter) { bp1 = mfb(27e3, 56e3, 1.5e3, 10e-9); bp2 = mfb(27e3, 56e3, 1.5e3, 10e-9); }
-    else            { bp1 = mfb(10e3, 22e3, 3.3e3, 10e-9); bp2 = mfb(10e3, 22e3, 3.3e3, 10e-9); }
+    else            { bp1 = mfb(10e3, 22e3, 5.6e3, 10e-9); bp2 = mfb(10e3, 22e3, 5.6e3, 10e-9); }
 
     /* answerer transmitter */
     static double sym_ph[MAXSYM];
@@ -269,7 +269,7 @@ int main(int argc, char **argv)
     a_in.buf[a_in.n] = 0;
     p_buf[p_n] = 0;
     printf("\nfilter %s, df %+.1f Hz, %+.0f ppm, noise %.1f mV, echo %.2f\n",
-           old_filter ? "old (1.78 kHz, Q 3.1)" : "new (2.15 kHz, Q 1.5)", df, ppm, noise_mv, echo);
+           old_filter ? "old (1.78 kHz, Q 3.1)" : "new (1.79 kHz, Q 1.24)", df, ppm, noise_mv, echo);
     printf("PIC connect at %.3f s, answerer connect at %.3f s\n", t_p_connect, t_a_connect);
     printf("PIC afc %.1f deg, timing nudges %ld\n", (afc >> 8) * 360.0 / 256, adj_sum);
     {

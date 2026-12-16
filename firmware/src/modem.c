@@ -1,6 +1,7 @@
 #include <xc.h>
 #include "modem.h"
 #include "v22.h"
+#include "v23.h"
 #include "sine.h"
 
 /* TMR2 runs the CCP1 PWM at 10 MHz / 64 = 156.25 kHz (PR2 = 63, 8-bit duty).
@@ -8,8 +9,10 @@
 #define FCY     10000000UL
 #define FS      19531.25
 #define STEP(f) ((uint16_t)((f) * 65536.0 / FS + 0.5))
-#define MARK    STEP(980)
-#define SPACE   STEP(1180)
+#define MARK21  STEP(980)
+#define SPACE21 STEP(1180)
+#define MARK23  STEP(390)
+#define SPACE23 STEP(450)
 
 /* TMR1 counts at FCY, so a capture-to-capture difference is one RX_CMP period. */
 #define PERIOD(f) ((uint16_t)(FCY / (f)))
@@ -19,15 +22,15 @@
 #define QSIZE   64      /* power of two */
 #define NEXT(i) (((i) + 1) & (QSIZE - 1))
 
-volatile uint8_t ticks, carrier, tx_on;
+volatile uint8_t ticks, carrier, proto;
 
 /* Each index has one writer: *_in by the producer, *_out by the consumer. */
 static uint8_t txq[QSIZE], rxq[QSIZE];
 static volatile uint8_t txq_in, txq_out, rxq_in, rxq_out;
 
-static uint16_t phase, step = MARK, baud, rx_baud, last_cap, tx_sr;
+static uint16_t phase, step, baud, rx_baud, last_cap, tx_sr;
 static uint16_t last_period = PERIOD(1650);     /* last in-band RX period */
-static uint8_t tx_cnt, rx_cnt, rx_sr, level = 1, cd_cnt, quiet;
+static uint8_t tx_cnt, tx_space, rx_cnt, rx_sr, level = 1, cd_cnt, quiet;
 static uint8_t adc_odd;             /* V.22 samples RX_FILT every 2nd interrupt */
 
 uint8_t line_put(uint8_t c)
@@ -47,11 +50,6 @@ int16_t line_get(void)
     uint8_t c = rxq[rxq_out];
     rxq_out = NEXT(rxq_out);
     return c;
-}
-
-void line_flush(void)
-{
-    rxq_out = rxq_in;
 }
 
 /* V.21 receive: sample the demodulated level once per bit, 8N1 */
@@ -85,7 +83,7 @@ void __interrupt() isr(void)
 {
     uint16_t prev;
     int16_t x = 0;
-    uint8_t sample = 0;
+    uint8_t sample = 0, p = proto;
 
     LATBbits.LATB2 = 1;                         /* RB2 high while the ISR runs: scope it for CPU load */
     if (TMR2IF && v22_rx && (adc_odd ^= 1)) {   /* first thing, so the sample time is steady */
@@ -95,29 +93,38 @@ void __interrupt() isr(void)
     }
 
     if (CCP2IF) {
-        CCP2IF = 0;
         uint16_t cap = CCPR2;
-        uint16_t period = cap - last_cap;
-        /* Chatter filter: the comparator can toggle several times per crossing
-         * (TX PWM ripple), giving extra edges a few us apart. Drop any edge
-         * sooner than 2400 Hz after the last kept one and measure from that
-         * one. Real tones are slower: 2100 Hz answer tone = 476 us. */
-        if (period < PERIOD(2400))
-            period = 0;
-        else
-            last_cap = cap;
-        /* 2100 Hz answer tone and noise fall outside 1500..2000 Hz */
-        if (period >= PERIOD(2000) && period <= PERIOD(1500)) {
-            /* 1650 Hz mark = 1. Decide on this period plus the last in-band one:
-             * an edge that comes early makes one period short and the next long
-             * by the same amount, so a pair tolerates twice the jitter. */
-            level = period + last_period > 2 * PERIOD(1750);
-            last_period = period;
-            quiet = 0;
-            if (cd_cnt != CD_ON)
-                cd_cnt++;
+        uint8_t rose = CCP2CON & 1;
+        /* V.23 times both edges, alternating. Reading RC1 instead can catch
+         * comparator chatter and skip an edge. A mode change can set CCP2IF,
+         * so clear it after. */
+        CCP2CON = v23_rx ? CCP2CON ^ 1 : 0x05;
+        CCP2IF = 0;
+        if (v23_rx)
+            v23_isr_edge(cap);
+        if (rose && p != V23) {
+            uint16_t period = cap - last_cap;
+            /* Chatter filter: the comparator can toggle several times per crossing
+             * (TX PWM ripple), giving extra edges a few us apart. Drop any edge
+             * sooner than 2400 Hz after the last kept one and measure from that
+             * one. Real tones are slower: 2100 Hz answer tone = 476 us. */
+            if (period < PERIOD(2400))
+                period = 0;
             else
-                carrier = 1;
+                last_cap = cap;
+            /* 2100 Hz answer tone and noise fall outside 1500..2000 Hz */
+            if (period >= PERIOD(2000) && period <= PERIOD(1500)) {
+                /* 1650 Hz mark = 1. Decide on this period plus the last in-band one:
+                 * an edge that comes early makes one period short and the next long
+                 * by the same amount, so a pair tolerates twice the jitter. */
+                level = period + last_period > 2 * PERIOD(1750);
+                last_period = period;
+                quiet = 0;
+                if (cd_cnt != CD_ON)
+                    cd_cnt++;
+                else
+                    carrier = 1;
+            }
         }
     }
 
@@ -130,7 +137,7 @@ void __interrupt() isr(void)
     uint8_t d = 128;                            /* VREF, silence */
     if (v22_tx)
         d = v22_isr_tx();
-    else if (tx_on) {
+    else if (p == V21 || p == V23) {
         phase += step;
         d = sine[phase >> 8];
     }
@@ -145,25 +152,28 @@ void __interrupt() isr(void)
             quiet++;
         else
             carrier = cd_cnt = 0, level = 1;
-        LATDbits.LATD1 = carrier | v22_cd;      /* LED_CD */
+        LATDbits.LATD1 = carrier | v22_cd | v23_cd;     /* LED_CD */
 
-        if (!tx_on)
-            txq_out = txq_in, tx_cnt = 0;
-        if (!tx_cnt && txq_out != txq_in) {
-            tx_sr = (uint16_t)txq[txq_out] << 1 | 0x200;   /* start, 8N1, stop */
-            txq_out = NEXT(txq_out);
-            tx_cnt = 10;
-        }
-        step = MARK;
-        if (tx_cnt) {
-            tx_cnt--;
-            if (!(tx_sr & 1))
-                step = SPACE;
-            tx_sr >>= 1;
-        }
+        if (p == V21 || (p == V23 && !(ticks & 3))) {  /* V.23 sends 75 bit/s: every 4th bit time */
+            if (!tx_cnt && txq_out != txq_in) {
+                tx_sr = (uint16_t)txq[txq_out] << 1 | 0x200;   /* start, 8N1, stop */
+                txq_out = NEXT(txq_out);
+                tx_cnt = 10;
+            }
+            tx_space = 0;
+            if (tx_cnt) {
+                tx_cnt--;
+                tx_space = !(tx_sr & 1);
+                tx_sr >>= 1;
+            }
+        } else if (p != V23)
+            txq_out = txq_in, tx_cnt = tx_space = 0;
+        step = p == V23 ? (tx_space ? SPACE23 : MARK23) : (tx_space ? SPACE21 : MARK21);
     }
 
     v21_rx();
+    if (v23_rx)
+        v23_isr_tick();
     if (sample)
         v22_isr_rx(x);
     LATBbits.LATB2 = 0;

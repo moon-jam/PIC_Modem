@@ -378,8 +378,3 @@ int16_t v22_get(void)
     rq_out = (uint8_t)((rq_out + 1) & (RQ - 1));
     return c;
 }
-
-void v22_flush(void)
-{
-    rq_out = rq_in;
-}

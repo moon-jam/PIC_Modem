@@ -3,15 +3,16 @@
 
 #include <stdint.h>
 
-#define BAUD 300u                   /* line bit rate; ticks counts bit times */
+#define BAUD 300u                   /* V.21 bit rate; ticks counts these bit times */
 
-extern volatile uint8_t ticks;      /* ISR: +1 every bit time */
-extern volatile uint8_t carrier;    /* ISR: remote 1650/1850 Hz tone present */
-extern volatile uint8_t tx_on;      /* main: send our 980/1180 Hz tone */
+enum proto { NONE, V21, V22, V23 };
+
+extern volatile uint8_t ticks;      /* ISR: +1 every V.21 bit time, 1/300 s */
+extern volatile uint8_t carrier;    /* ISR: remote V.21 1650/1850 Hz tone present */
+extern volatile uint8_t proto;      /* main: V21 and V23 send their FSK tones from the line_put queue */
 
 void modem_init(void);
 uint8_t line_put(uint8_t c);        /* main: queue a byte to send, 0 if full */
-int16_t line_get(void);             /* main: next received byte, -1 if none */
-void line_flush(void);              /* main: drop received bytes */
+int16_t line_get(void);             /* main: next V.21 byte received, -1 if none */
 
 #endif

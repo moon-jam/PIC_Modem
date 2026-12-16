@@ -5,7 +5,7 @@
  *   BENCH=2: V.22 data. TX full of 180-degree steps (I and Q both cross-fade),
  *            RX running, a timing nudge at every symbol, CCP2 off.
  * Build (from build/isrbench), e.g.:
- *   xc8-cc -mcpu=18F4520 -mdfp=<DFP> -Os -DBENCH=2 ../../test/isrbench.c ../../src/modem.c -o isrbench.elf
+ *   xc8-cc -mcpu=18F4520 -mdfp=<DFP> -Os -DBENCH=2 ../../test/isrbench.c ../../src/modem.c ../../src/v23.c -o isrbench.elf
  */
 #include <xc.h>
 #include <stdint.h>
