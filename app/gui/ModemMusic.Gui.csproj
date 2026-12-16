@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ModemMusic with a window (Avalonia), Windows and macOS.
+       Windows: dotnet publish gui/ModemMusic.Gui.csproj -c Release -r win-x64   -o gui/out/win
+       Mac:     dotnet publish gui/ModemMusic.Gui.csproj -c Release -r osx-arm64 -o gui/out/mac
+       (gui/make-mac-app.sh wraps the Mac output into ModemMusic.app) -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ModemMusic</AssemblyName>
+    <RootNamespace>ModemMusic</RootNamespace>
+    <DefineConstants>$(DefineConstants);GUI</DefineConstants>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- the Windows-only code in ModemMusic.cs is compiled only when MACOS is not defined -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+    <DefineConstants>$(DefineConstants);MACOS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ModemMusic.cs" />
+    <Compile Include="../ModemMusic.Mac.cs" />
+    <Compile Include="GuiApp.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.*" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.*" />
+  </ItemGroup>
+</Project>

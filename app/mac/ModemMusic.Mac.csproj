@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ModemMusic for Apple Silicon Macs. Cross-builds from Windows or Linux:
+       dotnet publish mac/ModemMusic.Mac.csproj -c Release -o mac/out
+       Then on the Mac, once: codesign -s - -f ModemMusic  (arm64 binaries must be signed) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>ModemMusic</AssemblyName>
+    <RootNamespace>ModemMusic</RootNamespace>
+    <DefineConstants>$(DefineConstants);MACOS</DefineConstants>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ModemMusic.cs" />
+    <Compile Include="../ModemMusic.Mac.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="10.0.*" />
+  </ItemGroup>
+</Project>
