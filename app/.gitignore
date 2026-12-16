@@ -1,0 +1,8 @@
+ModemMusic.exe
+mac/bin/
+mac/obj/
+mac/out/
+received_*
+gui/bin/
+gui/obj/
+gui/out/
