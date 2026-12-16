@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ModemBBS for Windows: dotnet publish ModemBBS.csproj -c Release -r win-x64 -o out -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>ModemBBS</AssemblyName>
+    <RootNamespace>ModemBBS</RootNamespace>
+    <DefineConstants>$(DefineConstants);NOMAIN</DefineConstants>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Media Foundation and winmm are Windows APIs; the whole app is Windows-only -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ModemBBS.cs" />
+    <Compile Include="VideoDecode.cs" />
+    <Compile Include="Shell.cs" />
+    <Compile Include="Fmp4.cs" />
+    <Compile Include="Coder.cs" />
+    <Compile Include="ChipSynth.cs" />
+    <Compile Include="Bass.cs" />
+    <Compile Include="Loopback.cs" />
+    <Compile Include="Morph.cs" />
+    <Compile Include="../app/ModemMusic.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="10.0.*" />
+  </ItemGroup>
+</Project>

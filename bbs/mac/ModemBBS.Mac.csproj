@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ModemBBS for Apple Silicon Macs; cross-builds on Windows: sh mac/make-mac.sh
+       (video with AVFoundation, sound with the macOS General MIDI synth, shell with /bin/sh) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>ModemBBS</AssemblyName>
+    <RootNamespace>ModemBBS</RootNamespace>
+    <DefineConstants>$(DefineConstants);NOMAIN;MACOS</DefineConstants>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ModemBBS.cs" />
+    <Compile Include="../VideoDecode.cs" />
+    <Compile Include="../VideoMac.cs" />
+    <Compile Include="../Shell.cs" />
+    <Compile Include="../Fmp4.cs" />
+    <Compile Include="../Coder.cs" />
+    <Compile Include="../ChipSynth.cs" />
+    <Compile Include="../Bass.cs" />
+    <Compile Include="../Loopback.cs" />
+    <Compile Include="../Morph.cs" />
+    <Compile Include="../../app/ModemMusic.cs" />
+    <Compile Include="../../app/ModemMusic.Mac.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="10.0.*" />
+  </ItemGroup>
+</Project>
