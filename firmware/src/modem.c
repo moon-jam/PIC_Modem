@@ -1,5 +1,6 @@
 #include <xc.h>
 #include "modem.h"
+#include "v22.h"
 #include "sine.h"
 
 /* TMR2 runs the CCP1 PWM at 10 MHz / 64 = 156.25 kHz (PR2 = 63, 8-bit duty).
@@ -25,7 +26,9 @@ static uint8_t txq[QSIZE], rxq[QSIZE];
 static volatile uint8_t txq_in, txq_out, rxq_in, rxq_out;
 
 static uint16_t phase, step = MARK, baud, rx_baud, last_cap, tx_sr;
+static uint16_t last_period = PERIOD(1650);     /* last in-band RX period */
 static uint8_t tx_cnt, rx_cnt, rx_sr, level = 1, cd_cnt, quiet;
+static uint8_t adc_odd;             /* V.22 samples RX_FILT every 2nd interrupt */
 
 uint8_t line_put(uint8_t c)
 {
@@ -51,63 +54,10 @@ void line_flush(void)
     rxq_out = rxq_in;
 }
 
-void __interrupt() isr(void)
+/* V.21 receive: sample the demodulated level once per bit, 8N1 */
+static void v21_rx(void)
 {
     uint16_t prev;
-
-    if (CCP2IF) {
-        CCP2IF = 0;
-        uint16_t cap = CCPR2;
-        uint16_t period = cap - last_cap;
-        last_cap = cap;
-        /* 2100 Hz answer tone and noise fall outside 1500..2000 Hz */
-        if (period >= PERIOD(2000) && period <= PERIOD(1500)) {
-            level = period > PERIOD(1750);      /* 1650 Hz mark = 1 */
-            quiet = 0;
-            if (cd_cnt != CD_ON)
-                cd_cnt++;
-            else
-                carrier = 1;
-        }
-    }
-
-    if (!TMR2IF)
-        return;
-    TMR2IF = 0;
-
-    uint8_t d = 128;                            /* VREF, silence */
-    if (tx_on) {
-        phase += step;
-        d = sine[phase >> 8];
-    }
-    CCPR1L = d >> 2;
-    CCP1CON = 0x0C | (d << 4 & 0x30);           /* PWM mode + duty LSBs */
-
-    prev = baud;
-    baud += STEP(BAUD);
-    if (baud < prev) {                          /* one bit time */
-        ticks++;
-        if (quiet < CD_OFF)
-            quiet++;
-        else
-            carrier = cd_cnt = 0, level = 1;
-        LATDbits.LATD1 = carrier;               /* LED_CD */
-
-        if (!tx_on)
-            txq_out = txq_in, tx_cnt = 0;
-        if (!tx_cnt && txq_out != txq_in) {
-            tx_sr = (uint16_t)txq[txq_out] << 1 | 0x200;   /* start, 8N1, stop */
-            txq_out = NEXT(txq_out);
-            tx_cnt = 10;
-        }
-        step = MARK;
-        if (tx_cnt) {
-            tx_cnt--;
-            if (!(tx_sr & 1))
-                step = SPACE;
-            tx_sr >>= 1;
-        }
-    }
 
     if (!rx_cnt) {
         if (!level && carrier)                  /* start bit edge */
@@ -131,8 +81,99 @@ void __interrupt() isr(void)
     }
 }
 
+void __interrupt() isr(void)
+{
+    uint16_t prev;
+    int16_t x = 0;
+    uint8_t sample = 0;
+
+    LATBbits.LATB2 = 1;                         /* RB2 high while the ISR runs: scope it for CPU load */
+    if (TMR2IF && v22_rx && (adc_odd ^= 1)) {   /* first thing, so the sample time is steady */
+        x = (int16_t)ADRES - 512;
+        ADCON0bits.GO_nDONE = 1;
+        sample = 1;
+    }
+
+    if (CCP2IF) {
+        CCP2IF = 0;
+        uint16_t cap = CCPR2;
+        uint16_t period = cap - last_cap;
+        /* Chatter filter: the comparator can toggle several times per crossing
+         * (TX PWM ripple), giving extra edges a few us apart. Drop any edge
+         * sooner than 2400 Hz after the last kept one and measure from that
+         * one. Real tones are slower: 2100 Hz answer tone = 476 us. */
+        if (period < PERIOD(2400))
+            period = 0;
+        else
+            last_cap = cap;
+        /* 2100 Hz answer tone and noise fall outside 1500..2000 Hz */
+        if (period >= PERIOD(2000) && period <= PERIOD(1500)) {
+            /* 1650 Hz mark = 1. Decide on this period plus the last in-band one:
+             * an edge that comes early makes one period short and the next long
+             * by the same amount, so a pair tolerates twice the jitter. */
+            level = period + last_period > 2 * PERIOD(1750);
+            last_period = period;
+            quiet = 0;
+            if (cd_cnt != CD_ON)
+                cd_cnt++;
+            else
+                carrier = 1;
+        }
+    }
+
+    if (!TMR2IF) {
+        LATBbits.LATB2 = 0;
+        return;
+    }
+    TMR2IF = 0;
+
+    uint8_t d = 128;                            /* VREF, silence */
+    if (v22_tx)
+        d = v22_isr_tx();
+    else if (tx_on) {
+        phase += step;
+        d = sine[phase >> 8];
+    }
+    CCPR1L = d >> 2;
+    CCP1CON = 0x0C | (d << 4 & 0x30);           /* PWM mode + duty LSBs */
+
+    prev = baud;
+    baud += STEP(BAUD);
+    if (baud < prev) {                          /* one bit time */
+        ticks++;
+        if (quiet < CD_OFF)
+            quiet++;
+        else
+            carrier = cd_cnt = 0, level = 1;
+        LATDbits.LATD1 = carrier | v22_cd;      /* LED_CD */
+
+        if (!tx_on)
+            txq_out = txq_in, tx_cnt = 0;
+        if (!tx_cnt && txq_out != txq_in) {
+            tx_sr = (uint16_t)txq[txq_out] << 1 | 0x200;   /* start, 8N1, stop */
+            txq_out = NEXT(txq_out);
+            tx_cnt = 10;
+        }
+        step = MARK;
+        if (tx_cnt) {
+            tx_cnt--;
+            if (!(tx_sr & 1))
+                step = SPACE;
+            tx_sr >>= 1;
+        }
+    }
+
+    v21_rx();
+    if (sample)
+        v22_isr_rx(x);
+    LATBbits.LATB2 = 0;
+}
+
 void modem_init(void)
 {
+    ADCON0 = 0x01;      /* AN0 = RX_FILT, ADC on */
+    ADCON2 = 0xAE;      /* right-justified, 12 TAD acquisition, Fosc/64: ~37 us per sample */
+    ADCON0bits.GO_nDONE = 1;
     CCPR1L = 128 >> 2;
     CCP1CON = 0x0C;     /* PWM on RC2 */
     PR2 = 63;

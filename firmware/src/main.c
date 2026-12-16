@@ -1,6 +1,7 @@
 #include <xc.h>
 #include <stdint.h>
 #include "modem.h"
+#include "v22.h"
 
 #pragma config OSC = HSPLL, FCMEN = OFF, IESO = OFF, PWRT = ON, WDT = OFF
 #pragma config PBADEN = OFF, CCP2MX = PORTC, MCLRE = ON, LVP = OFF, XINST = OFF
@@ -17,6 +18,32 @@ static enum { COMMAND, DIALING, ONLINE } mode;
 static uint16_t now, since;         /* in ticks; since = start of the current wait */
 static uint8_t echo = 1, plus, len;
 static char line[32];
+
+/* Data mode is line-buffered: typed text is collected in msg and goes to the
+ * line, followed by CR LF, only when Return is pressed (or msg fills up). */
+#define MSG_MAX 62                  /* text + CR LF fits the 64-byte TX queue */
+static char msg[MSG_MAX + 2];
+static uint8_t mlen, msend, msent;  /* msend != 0: msg[msent..msend) still to queue */
+static uint8_t rx_last;             /* last byte received from the line */
+
+/* ATD listens for both answerers: a V.21 one (1650 Hz) or a V.22 one (2400 Hz
+ * unscrambled binary 1). Whichever shows up first decides the call. */
+static uint8_t v22, v22_state;      /* v22: this call is V.22 at 1200 bit/s */
+
+static uint8_t lput(uint8_t c)
+{
+    return v22 ? v22_put(c) : line_put(c);
+}
+
+static int16_t lget(void)
+{
+    return v22 ? v22_get() : line_get();
+}
+
+static uint8_t connected(void)
+{
+    return v22 ? v22_state == V22_DATA : tx_on && carrier;
+}
 
 static void put(char c)
 {
@@ -38,14 +65,19 @@ static void say(const char *s)
 static void hangup(void)
 {
     tx_on = 0;
+    v22_stop();
+    v22 = 0;
+    CCP2IE = 1;                     /* V.21 receiver back on */
     HOOK = LED_OH = 0;
     mode = COMMAND;
+    mlen = msend = msent = 0;
 }
 
 static void online(void)
 {
     line_flush();
-    say("CONNECT 300");
+    v22_flush();
+    say(v22 ? "CONNECT 1200" : "CONNECT 300");
     mode = ONLINE;
 }
 
@@ -81,9 +113,10 @@ static void command(void)
             HOOK = LED_OH = 1;
             mode = DIALING;
             since = now;
+            v22_start(now);
             return;
         case 'o':
-            if (!tx_on || !carrier)
+            if (!connected())
                 goto error;
             online();
             return;
@@ -122,6 +155,8 @@ void main(void)
         now += (uint8_t)(t - last);
         last = t;
 
+        v22_state = v22_poll(now);
+
         if (OERR)
             CREN = 0, CREN = 1;
         c = RCIF ? RCREG : -1;
@@ -144,9 +179,15 @@ void main(void)
             if (c >= 0) {               /* any key aborts the call */
                 hangup();
                 say("NO CARRIER");
+            } else if (v22) {               /* V.22 handshake runs in v22_poll */
+                if (v22_state == V22_DATA)
+                    online();
             } else if (!tx_on) {
-                if (carrier)
+                if (carrier) {              /* V.21 answerer */
+                    v22_stop();
                     tx_on = 1, since = now;
+                } else if (v22_state >= V22_GAP && v22_state != V22_LOST)
+                    v22 = 1, CCP2IE = 0;    /* V.22 answerer (its USB1 was heard): V.21 RX off, saves ISR time */
                 else if (now - since >= DIAL_WAIT) {
                     hangup();
                     say("NO CARRIER");
@@ -155,23 +196,65 @@ void main(void)
                 online();
             break;
         case ONLINE:
+            if (msend) {                    /* queue the finished line as room frees up */
+                while (msent < msend && lput((uint8_t)msg[msent]))
+                    msent++;
+                if (msent == msend)
+                    mlen = msend = msent = 0;
+            }
+            if (c == '\n')                  /* LF of a CR LF terminal: Return is CR */
+                c = -1;
             if (c >= 0) {
                 plus = c == '+' && (plus || now - since >= GUARD) ? plus + 1 : 0;
                 since = now;
-                /* shortcut: no flow control (J1 has no RTS/CTS), bytes past the
-                 * 64-byte queue are dropped; add RTS/CTS if pastes must survive */
-                line_put((uint8_t)c);
+                if (msend) {
+                    /* shortcut: no flow control (J1 has no RTS/CTS), so keys typed
+                     * while the last line is still queueing are dropped */
+                    if (echo)
+                        put('\a');
+                } else if (c == '\b' || c == 0x7F) {
+                    if (mlen) {
+                        mlen--;
+                        if (echo)
+                            put('\b'), put(' '), put('\b');
+                    }
+                } else {
+                    if (c != '\r')
+                        msg[mlen++] = (char)c;
+                    if (echo)
+                        put((char)c);
+                    if (c == '\r' || mlen == MSG_MAX) {
+                        if (echo) {         /* full buffer sends without Return */
+                            if (c != '\r')
+                                put('\r');
+                            put('\n');
+                        }
+                        msg[mlen++] = '\r';
+                        msg[mlen++] = '\n';
+                        msend = mlen;
+                    }
+                }
             } else if (plus == 3 && now - since >= GUARD) {
                 plus = 0;
+                if (!msend && mlen >= 3 && msg[mlen - 1] == '+' && msg[mlen - 2] == '+'
+                    && msg[mlen - 3] == '+')
+                    mlen -= 3;              /* the +++ is not part of the message */
                 mode = COMMAND;
                 say("OK");
             }
-            if (TXIF && (c = line_get()) >= 0)
-                TXREG = (uint8_t)c;
+            if (TXIF && (c = lget()) >= 0) {
+                /* The remote may end lines with CR, LF or CR LF: show each as
+                 * one CR LF, so received lines never overwrite each other. */
+                if (c == '\r' || (c == '\n' && rx_last != '\r'))
+                    put('\r'), put('\n');
+                else if (c != '\n')
+                    TXREG = (uint8_t)c;
+                rx_last = (uint8_t)c;
+            }
             break;
         }
 
-        if (tx_on && !carrier) {
+        if ((tx_on && !carrier) || (v22 && v22_state == V22_LOST)) {
             hangup();
             say("NO CARRIER");
         }

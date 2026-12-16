@@ -6,7 +6,7 @@ PORT ?= $(firstword $(wildcard /dev/cu.wchusbserial* /dev/cu.usbserial*))
 SRC := $(wildcard src/*.c)
 HEX := build/modem.hex
 
-.PHONY: all flash connect disconnect erase monitor check clean
+.PHONY: all flash connect disconnect erase monitor check sim clean
 
 all: $(HEX)
 
@@ -31,6 +31,22 @@ monitor:
 
 check: $(HEX)
 	python3 tools/check.py
+
+# V.22 on the PC: src/v22.c against a model answering modem and the analog path
+build/v22sim: tools/v22sim.c src/v22.c src/v22.h src/sine.h
+	@mkdir -p build
+	cc -O2 -o $@ tools/v22sim.c -lm
+
+sim: build/v22sim
+	build/v22sim
+
+# V.23 receive on the PC: the analog path, comparator and a CCP2-style demodulator
+build/v23sim: tools/v23sim.c
+	@mkdir -p build
+	cc -O2 -o $@ tools/v23sim.c -lm
+
+sim23: build/v23sim
+	build/v23sim --sweep
 
 clean:
 	rm -rf build

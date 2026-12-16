@@ -8,8 +8,8 @@ import sys
 import tempfile
 
 FCY = 10_000_000                    # instruction cycles per second at 40 MHz
-SIZE_BUDGET = {"Program": 4096, "Data": 512}
-ISR_BUDGET = 256                    # cycles; TMR2 interrupts every 512
+SIZE_BUDGET = {"Program": 8192, "Data": 1024}  # V.22 (src/v22.c) needs ~6 KB and ~650 B
+ISR_BUDGET = 256                    # cycles, timed in V.21 data mode; TMR2 interrupts every 512
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEX = os.path.join(HERE, "..", "build", "modem.hex")
 LOG_REGS = {0xFAD: "txreg", 0xF8B: "latc", 0xF8C: "latd", 0xFBE: "ccpr1l"}
@@ -153,7 +153,7 @@ def main():
     # +++ escape, ATO, remote hangs up, ATH.
     host = []
     for t, text in [(0.02, "AT\r"), (0.05, "ATE0\r"), (0.08, "AT\r"), (0.11, "ATX\r"),
-                    (0.14, "ATD\r"), (1.30, "ok"), (2.40, "+++"), (3.60, "ATO\r"), (4.00, "ATH\r")]:
+                    (0.14, "ATD\r"), (1.30, "ok\r"), (2.40, "+++"), (3.60, "ATO\r"), (4.00, "ATH\r")]:
         uart(host, t, text)
     plan = [(0.0, None), (0.20, 2100), (0.50, 1650)] + fsk_bytes(1.30, "Hi") + \
            [(1.30 + 20 / 300, 1650), (3.80, None), (4.10, None)]
@@ -199,7 +199,7 @@ def main():
          idle and round(sum(idle) / len(idle), 1)),
         ("our space tone is 1180 Hz", space and abs(max(space, key=space.count) - 1180) < 40,
          space and round(sum(space) / len(space), 1)),
-        ("line carries what the PC typed", sent == "ok+++", repr(sent)),
+        ("line carries the typed line on Return, not +++", sent == "ok\r\n", repr(sent)),
         ("remote hangup drops the hook within 50 ms",
          first(hook, 0, 3.8) and first(hook, 0, 3.8) < 3.85, first(hook, 0, 3.8)),
         ("LED_CD off after remote hangup", first(led_cd, 0, 3.8) and first(led_cd, 0, 3.8) < 3.85, first(led_cd, 0, 3.8)),
