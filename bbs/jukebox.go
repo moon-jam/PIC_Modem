@@ -59,6 +59,11 @@ type jukebox struct {
 	shown               string
 	closed              bool // the user left
 
+	view      notesView
+	hideNotes bool
+	split     [3]int // the rows of the list and of falling notes, and the width, on the terminal
+	drawnAt   time.Time
+
 	seen    int         // the highest song number the list has got to
 	listed  time.Time   // when it last grew, or we asked for an entry again
 	askedOf map[int]int // how often we did
@@ -142,6 +147,7 @@ func (j *jukebox) read(body string) {
 		j.player = newPlayer(out, parts, wait, false)
 		j.player.volume(musicVolume)
 		j.instruments = len(parts)
+		j.view = notesView{score: score{parts: parts, gm: true}}
 		j.say("Song %d %s: %d notes, %d instruments, %.0f s, starts in %.1f s", number, title, total, len(parts), j.length, wait)
 	case 'P':
 		if j.player != nil { // else: stopped meanwhile
@@ -320,6 +326,8 @@ func (j *jukebox) key(k rune) {
 		j.louder(10)
 	case '-', '_':
 		j.louder(-10)
+	case 'v':
+		j.hideNotes = !j.hideNotes
 	case 'q', keyEscape, keyCtrlC:
 		j.leave()
 	}
@@ -348,19 +356,56 @@ func (j *jukebox) tick() {
 		}
 	}
 	if j.draws {
-		w, h := terminalSize()
-		if s := j.render(max(40, min(100, w-1)), max(3, h-10)); s != j.shown {
-			j.shown = s
-			fmt.Print(s)
-		}
+		j.draw()
 	}
 }
 
 // ---------------------------------------------------------------- its screen
 
+// how many songs of the list show, and how many rows of falling notes under them (0: none)
+func (j *jukebox) shares(w, h int) (list, roll int) {
+	if keys, _ := pianoFor(w - 1); j.player == nil || j.hideNotes || keys == 0 || h-12 < 4+rollLeast {
+		return max(3, h-10), 0
+	}
+	both := h - 12 // a gap, the keyboard and the names take three rows
+	roll = min(rollMost, both-max(4, min(both*2/5, len(j.items))))
+	return both - roll, roll
+}
+
 func (j *jukebox) rows() int {
-	_, h := terminalSize()
-	return max(3, h-10)
+	list, _ := j.shares(terminalSize())
+	return list
+}
+
+// everything on a terminal that big, as text with escapes
+func (j *jukebox) picture(w, h int) string {
+	list, roll := j.shares(w, h)
+	s := j.render(max(40, min(100, w-1)), list)
+	if roll > 0 {
+		l := layout{roll: roll, rollTop: list + 10}
+		l.keys, l.lo = pianoFor(w - 1)
+		sounding, coming := j.player.around(float64(2*roll) * rollStep)
+		s = strings.TrimSuffix(s, "\x1b[J") + fmt.Sprintf("\x1b[%d;1H%s\x1b[K", l.rollTop, drumLights(sounding)) + j.view.rollText(l, j.player.position(), sounding, coming)
+	}
+	return s
+}
+
+func (j *jukebox) draw() {
+	if j.player != nil && time.Since(j.drawnAt) < 50*time.Millisecond {
+		return
+	}
+	j.drawnAt = time.Now()
+	w, h := terminalSize()
+	list, roll := j.shares(w, h)
+	s := j.picture(w, h)
+	if now := [3]int{list, roll, w}; now != j.split {
+		j.split = now
+		s = "\x1b[2J" + s
+	} else if s == j.shown {
+		return
+	}
+	fmt.Print(s)
+	j.shown = strings.TrimPrefix(s, "\x1b[2J")
 }
 
 // the whole screen, w columns with rows songs, as text with escapes
@@ -445,7 +490,7 @@ func (j *jukebox) render(w, rows int) string {
 	row(plain, fit(settings, "", w))
 	row(plain, fit(" "+j.message, "", w))
 	row(dim, fit(" Enter play  Space pause  Left/Right 10 s  +/- volume  S stop", "", w))
-	row(dim, fit(" N next  P previous  R repeat  Up/Down PgUp/PgDn choose  Q back", "", w))
+	row(dim, fit(" N next  P previous  R repeat  V notes  Up/Down choose  Q back", "", w))
 	sb.WriteString("\x1b[J")
 	return sb.String()
 }

@@ -378,6 +378,8 @@ func (c *client) key(k rune) {
 		if (k == 'q' || k == keyCtrlC) && !c.video.stopping {
 			c.up.sendNow("stop")
 			c.video.stopping = true
+		} else {
+			c.video.key(k)
 		}
 	case k == keyCtrlC:
 		fmt.Println("^C")

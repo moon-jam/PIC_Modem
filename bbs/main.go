@@ -456,6 +456,7 @@ func playHere(a *args) error {
 			if k.code == 'q' || k.code == keyCtrlC {
 				return nil
 			}
+			s.key(k.code)
 		default:
 			sleepMs(10)
 		}

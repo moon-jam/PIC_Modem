@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type shownFrame struct {
@@ -28,7 +29,12 @@ type screen struct {
 	lastTone     int       // when the last line of notes started, in 10 ms
 	shown        []shownFrame
 	at, drawn    int
-	told         bool // that it waits
+	view         notesView
+	hideNotes    bool      // under the picture
+	placed       layout    // what is on the terminal
+	rolled       time.Time // when the notes were last drawn
+	statusText   string
+	statusAt     int
 
 	bad, lost, notes, received int
 
@@ -188,6 +194,7 @@ func (s *screen) read(body string) {
 
 // A synth for this music; what has come of it already moves over. Nothing plays until the go line.
 func (s *screen) setMusic(sc score) {
+	s.view = notesView{score: sc}
 	out, err := s.newSynth(sc)
 	if err != nil {
 		s.log("no sound: " + err.Error())
@@ -244,65 +251,6 @@ func (s *screen) noteLine(body string) {
 		s.player.add(got)
 		s.notes += len(got)
 	}
-}
-
-func (s *screen) draw() {
-	if s.player == nil {
-		return
-	}
-	pos := s.player.position()
-	for s.at+1 < len(s.shown) && s.shown[s.at+1].at <= pos {
-		s.at++
-	}
-	if !s.draws {
-		return
-	}
-	if pos < 0 {
-		s.status(fmt.Sprintf("buffering: starts in %.0f s  (%d frames, %d notes in)   ", -pos, len(s.shown), s.notes))
-		return
-	}
-	if s.waiting && !s.told {
-		s.told = true
-		s.status(fmt.Sprintf("%.1f s  waiting for the line  q stops   ", pos))
-	}
-	if s.at < 0 || s.at == s.drawn {
-		return
-	}
-	s.drawn = s.at
-	pic := s.shown[s.at].pic
-	tw, th := terminalSize()
-	cols, rows := max(20, tw-1), max(10, th-2)
-	scale := max(1, min(cols/s.w, rows*2/s.h))
-	sb := strings.Builder{}
-	sb.WriteString("\x1b[H")
-	for r := 0; r < s.h*scale/2; r++ {
-		for c := 0; c < s.w*scale; c++ {
-			top, bottom := pic[(2*r/scale)*s.w+c/scale], pic[((2*r+1)/scale)*s.w+c/scale]
-			switch {
-			case top && bottom:
-				sb.WriteString("█")
-			case top:
-				sb.WriteString("▀")
-			case bottom:
-				sb.WriteString("▄")
-			default:
-				sb.WriteByte(' ')
-			}
-		}
-		sb.WriteByte('\n')
-	}
-	fmt.Print(sb.String())
-	fps := s.fps
-	if fps < 8 {
-		fps *= 2
-	}
-	s.status(fmt.Sprintf("%.1f s  %dx%d %v fps  q stops   ", pos, s.w, s.h, fps))
-	s.told = false
-}
-
-func (s *screen) status(text string) {
-	_, h := terminalSize()
-	fmt.Printf("\x1b[%d;1H\x1b[2K%s", max(10, h-1), text)
 }
 
 func (s *screen) summary() string {

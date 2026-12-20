@@ -61,6 +61,17 @@ func (p *player) isStalled() (d bool) { p.locked(func() { d = p.stalled }); retu
 
 func (p *player) hasAll() (d bool) { p.locked(func() { d = p.allIn }); return }
 
+// the notes that sound now, and those that start within the next ahead seconds
+func (p *player) around(ahead float64) (sounding, coming []note) {
+	p.locked(func() {
+		sounding = append(sounding, p.held...)
+		for i := p.at; i < len(p.notes) && p.notes[i].Start < p.pos+ahead; i++ {
+			coming = append(coming, p.notes[i])
+		}
+	})
+	return
+}
+
 func (p *player) received() (t float64) { p.locked(func() { t = p.have }); return }
 
 func (p *player) over() bool {

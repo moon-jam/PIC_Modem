@@ -706,3 +706,107 @@ func TestNamedInstruments(t *testing.T) {
 		t.Error("bass drum")
 	}
 }
+
+func TestNotesView(t *testing.T) {
+	s := &screen{w: 28, h: 21, notes: 1, view: notesView{score: score{parts: map[int]part{0: {}, 1: {}, 2: {}}, lead: 1 << 0, bass: 1 << 1, shift: -24}}}
+	for _, c := range []struct{ tw, th int }{{120, 30}, {100, 50}, {80, 24}, {62, 40}, {200, 60}} {
+		l := s.place(c.tw, c.th)
+		if l.roll < rollLeast || l.rollTop+l.roll+2 > c.th-2 || l.pw > c.tw || l.keys > c.tw || l.ph < s.h {
+			t.Errorf("%dx%d: %+v", c.tw, c.th, l)
+		}
+		if l.rollTop != (l.ph+1)/2+1 || math.Abs(float64(l.pw)/float64(l.ph)-28.0/21) > 0.05 {
+			t.Errorf("%dx%d: the picture is %dx%d", c.tw, c.th, l.pw, l.ph)
+		}
+	}
+	if l := s.place(80, 16); l.roll != 0 {
+		t.Errorf("a small window: %+v", l)
+	}
+	// a lead note now, a bass note (two octaves down) in half a second, a drum
+	l := s.place(120, 30)
+	text := s.view.rollText(l, 10, []note{{9.9, 1, 60, 100, 0}}, []note{{10.5, .3, 60, 100, 1}, {10.5, .1, 36, 100, drumChannel}})
+	term := newTerminal(120, 30, nil)
+	term.write([]byte(text))
+	keyRow, above := term.row(l.rollTop+l.roll), term.row(l.rollTop+l.roll-1)
+	if keyRow[60-21].st == keyRow[62-21].st {
+		t.Error("middle C is not lit")
+	}
+	if above[60-21].ch == ' ' || above[36-21].ch != ' ' {
+		t.Errorf("just above the keys: %q at C4, %q at C2", above[60-21].ch, above[36-21].ch)
+	}
+	if names := term.text(l.rollTop + l.roll + 1); !strings.Contains(names, " C4 ") || term.row(l.rollTop + l.roll + 1)[60-21-1].ch != 'C' {
+		t.Errorf("names: %q", names)
+	}
+	found := false
+	for y := l.rollTop; y < l.rollTop+l.roll-1; y++ {
+		found = found || term.row(y)[36-21].ch != ' '
+	}
+	if !found {
+		t.Error("the bass note does not fall")
+	}
+	if n := s.view.colourOf(2); n == leadColour || n == bassColour {
+		t.Error("the third part has no colour of its own")
+	}
+}
+
+func TestNoteNames(t *testing.T) {
+	for p, want := range map[int]string{60: "C4", 69: "A4", 63: "Eb4", 39: "Eb2", 21: "A0", 108: "C8"} {
+		if got := noteName(p); got != want {
+			t.Errorf("%d: %s, want %s", p, got, want)
+		}
+	}
+	// neighbours don't run into each other: the lead's name wins
+	s := &screen{w: 28, h: 21, notes: 1, view: notesView{score: score{parts: map[int]part{0: {}, 2: {}}, lead: 1 << 0}}}
+	l := s.place(120, 40)
+	term := newTerminal(120, 40, nil)
+	term.write([]byte(s.view.rollText(l, 10, []note{{9.9, 1, 63, 100, 0}, {9.9, 1, 64, 100, 2}, {9.9, 1, 75, 100, 2}}, nil)))
+	names := term.text(l.rollTop + l.roll + 1)
+	if !strings.Contains(names, "Eb4") || strings.Contains(names, "E4 ") || !strings.Contains(names, "Eb5") {
+		t.Errorf("%q", names)
+	}
+	// and they go away
+	term.write([]byte(s.view.rollText(l, 11, nil, nil)))
+	if names := term.text(l.rollTop + l.roll + 1); strings.Contains(names, "Eb") || !strings.Contains(names, "C4") {
+		t.Errorf("a second later: %q", names)
+	}
+}
+
+func TestMusicNotes(t *testing.T) {
+	p := newPlayer(&recorder{}, nil, 0, false)
+	defer p.close()
+	p.add([]note{{0, 30, 60, 100, 0}, {0.3, 30, 72, 100, 1}, {40, 1, 64, 100, 0}})
+	j := &jukebox{items: make([]*listItem, 12), player: p, title: "a song", length: 40, log: func(string) {},
+		view: notesView{score: score{parts: map[int]part{0: {}, 1: {}}, gm: true}}}
+	for _, c := range [][2]int{{120, 30}, {80, 24}, {100, 60}, {200, 80}} {
+		list, roll := j.shares(c[0], c[1])
+		if list < 4 || roll < rollLeast || list+10+roll+2 > c[1] {
+			t.Errorf("%v: %d songs, %d rows of notes", c, list, roll)
+		}
+	}
+	if list, roll := j.shares(80, 18); list != 8 || roll != 0 {
+		t.Errorf("a small window: %d %d", list, roll)
+	}
+	// the drum lights have a row of their own, whatever else there is to say
+	j.lost = 12
+	for _, c := range [][2]int{{120, 30}, {80, 24}, {52, 40}} {
+		term := newTerminal(c[0], c[1], nil)
+		term.write([]byte(j.picture(c[0], c[1])))
+		list, _ := j.shares(c[0], c[1])
+		if lights := term.text(list + 9); !strings.Contains(lights, " kick ") || !strings.Contains(lights, " other") {
+			t.Errorf("%v: %q instead of the drum lights", c, lights)
+		}
+		if !strings.Contains(term.text(list+5), "12 lines lost") || !strings.Contains(term.text(list+8), " N next") {
+			t.Errorf("%v: %q, %q", c, term.text(list+5), term.text(list+8))
+		}
+	}
+	// stopped right after the notes were shown
+	playing := j.player
+	j.split, j.player = [3]int{10, 8, 100}, nil
+	j.draw()
+	j.player = playing
+	if j.hideNotes = true; j.rows() < 3 {
+		t.Error("no list")
+	}
+	if _, roll := j.shares(120, 30); roll != 0 {
+		t.Error("V does not hide the notes")
+	}
+}
