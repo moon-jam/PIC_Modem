@@ -248,11 +248,13 @@ func runServer(a *args) error {
 		if m == nil {
 			return err
 		}
-		l := &link{port: m, mode: a.mode}
+		line, done := a.showSpeed(m, a.mode, true)
+		l := &link{port: line, mode: a.mode}
 		srv.session(l)
 		stopped.Store(false)
 		l.background = nil
 		l.sayFirmly(seal("Q")) // the PIC may not notice our hang-up
+		done()
 		logf("Hanging up")
 		m.hangup()
 		m.close()

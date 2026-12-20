@@ -40,6 +40,7 @@ type modem struct {
 	lock  sync.Mutex
 	lines []string
 	err   error // the port broke (a USB adapter was pulled out)
+	count int   // characters that came in
 }
 
 func openModem(name string) (*modem, error) {
@@ -71,6 +72,9 @@ func (m *modem) receive() {
 		if n == 0 {
 			sleepMs(5)
 		}
+		m.lock.Lock()
+		m.count += n
+		m.lock.Unlock()
 		for _, c := range buf[:n] {
 			if c != '\r' && c != '\n' {
 				line = append(line, c)
@@ -87,6 +91,12 @@ func (m *modem) receive() {
 func (m *modem) close() { m.port.Close() }
 
 func (m *modem) send(s string) { m.port.Write([]byte(s)) }
+
+func (m *modem) received() int {
+	m.lock.Lock()
+	defer m.lock.Unlock()
+	return m.count
+}
 
 func (m *modem) broken() error {
 	m.lock.Lock()

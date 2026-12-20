@@ -44,6 +44,7 @@ const usage = `ModemBBS server --port COM13 [--mode v23|v21]   1200 bit/s (defau
                 [--shell --password <pw>]   (or set MODEMBBS_PASSWORD)
                 [--midi folder]             MIDI files for the music section (default: the folder midi)
 ModemBBS client --port COM15 [--auto "1;q"] [--log file] [--gm] [--vol 0..100]
+server, client and loopback open a small window with the line's speed; --no-speed: they don't
 ModemBBS loopback [server options] [client options]   both ends here, no modem
 ModemBBS play --band [...]          the music with real instruments instead of 8-bit
 ModemBBS plan|play|check [--video file] [--music file] [--size 28x21 | --max-wait s]
@@ -59,6 +60,8 @@ type args struct {
 
 	mode      *lineMode
 	shell, gm bool
+	noSpeed   bool    // no window with the line's speed
+	at        string  // speed: where the call sends its counts
 	band      bool    // play: with all the instruments
 	size      string  // this picture size, whatever the wait
 	maxWait   float64 // else the biggest size whose buffer fits; 0: the default size
@@ -74,8 +77,8 @@ func parseArgs(argv []string) (*args, error) {
 		a.cmd = strings.ToLower(argv[0])
 	}
 	texts := map[string]*string{"--port": &a.port, "--video": &a.video, "--music": &a.music, "--midi": &a.midi, "--auto": &a.auto,
-		"--log": &a.log, "--init": &a.init, "--password": &a.password, "--out": &a.out, "--size": &a.size}
-	flags := map[string]*bool{"--shell": &a.shell, "--gm": &a.gm, "--band": &a.band}
+		"--log": &a.log, "--init": &a.init, "--password": &a.password, "--out": &a.out, "--size": &a.size, "--at": &a.at}
+	flags := map[string]*bool{"--shell": &a.shell, "--gm": &a.gm, "--band": &a.band, "--no-speed": &a.noSpeed}
 	for i := 1; i < len(argv); i++ {
 		name := argv[i]
 		if f := flags[name]; f != nil {
@@ -161,6 +164,8 @@ func run(a *args) error {
 		return runClient(a)
 	case "loopback":
 		return runLoopback(a)
+	case "speed": // the window that a call opens, not for people
+		return runSpeed(a)
 	case "plan":
 		return showPlans(a)
 	case "play":

@@ -810,3 +810,56 @@ func TestMusicNotes(t *testing.T) {
 		t.Error("V does not hide the notes")
 	}
 }
+
+func TestSpeedView(t *testing.T) {
+	// 50 characters a second out for 10 s, then nothing; 7.5 in all the time
+	v := &speedView{server: true, out: 120, back: 7.5, title: "V.23"}
+	for i := 0; i <= 82; i++ { // uneven samples
+		at := float64(i)*0.25 + 0.05*float64(i%3)
+		v.samples = append(v.samples, speedSample{at, 50 * min(10, at), 7.5 * at})
+	}
+	near := func(what string, got, want float64) {
+		if math.Abs(got-want) > 0.01 {
+			t.Errorf("%s: %.3f, want %.3f", what, got, want)
+		}
+	}
+	s, g := v.rates(3, 4)
+	near("sending", s, 50)
+	near("receiving", g, 7.5)
+	s, _ = v.rates(15, 16)
+	near("sending later", s, 0)
+	for _, c := range [][2]int{{54, 17}, {80, 24}, {120, 50}, {45, 14}} {
+		term := newTerminal(c[0], c[1], nil)
+		term.write([]byte(v.text(c[0], c[1])))
+		all := ""
+		for y := range c[1] {
+			all += term.text(y) + "\n"
+		}
+		if !strings.HasPrefix(all, " LINE SPEED  SERVER  V.23") || !strings.Contains(all, "7.5 characters/s  100%") || !strings.Contains(all, " The last ") {
+			t.Errorf("%v:\n%s", c, all)
+		}
+	}
+}
+
+// what the modem still holds does not count as sent
+func TestMeter(t *testing.T) {
+	a, b := fakeLine(v23)
+	m := &meter{port: a, rate: v23.down, since: time.Now()}
+	start := time.Now()
+	m.send(strings.Repeat("x", 59) + "\r")
+	if n := m.sent(); n > 10 {
+		t.Errorf("%.0f characters gone at once", n)
+	}
+	sleepMs(250)
+	want := 120 * time.Since(start).Seconds()
+	if n := m.sent(); math.Abs(n-want) > 8 {
+		t.Errorf("%.0f characters gone, want %.0f", n, want)
+	}
+	if n := float64(b.received()); math.Abs(n-want) > 8 {
+		t.Errorf("%.0f characters came, want %.0f", n, want)
+	}
+	sleepMs(500)
+	if l, ok := b.readLine(time.Second); !ok || len(l) != 59 || m.sent() != 60 || b.received() != 60 {
+		t.Errorf("in the end: %.0f gone, %d came", m.sent(), b.received())
+	}
+}

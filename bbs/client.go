@@ -80,7 +80,9 @@ func runClient(a *args) error {
 	mode := modeOfConnect(reply)
 	logf("%s: %s", reply, mode.title)
 	logf("Connected. Type a command and press Enter; q stops a video, Ctrl+] hangs up.")
-	c := newClient(m, mode, a, logLine)
+	line, done := a.showSpeed(m, mode, false)
+	defer done()
+	c := newClient(line, mode, a, logLine)
 	if c.run() {
 		stopped.Store(false)
 		m.hangup()

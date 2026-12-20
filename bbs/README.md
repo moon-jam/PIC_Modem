@@ -46,6 +46,7 @@ tar xzf ModemBBS-mac-arm64.tar.gz
 | --- | --- |
 | `server.go` `library.go` `shell.go` | 伺服端：選單、音樂區、命令列 |
 | `client.go` `screen.go` `notesview.go` `jukebox.go` `player.go` | 客戶端：終端機、影片、音符和鋼琴鍵、音樂區、播音符 |
+| `speed.go` `speed_windows.go` `speed_darwin.go` | 速度視窗：數字元、畫圖 |
 | `mode.go` `modem.go` `resend.go` | V.23 和 V.21、AT 指令、重送 |
 | `coder.go` `songcoder.go` `screencoder.go` `plan.go` `wire.go` | 壓縮（影片和 8-bit 音符、所有樂器、終端機畫面）、排程、線上的格式 |
 | `fullscreen.go` `terminal.go` `pty_*.go` | 命令列裡整個畫面的程式 |
@@ -97,6 +98,12 @@ ModemBBS server --port COM13 --video badapple.mp4 --music badapple.mid
 Bad Apple!! 的影片和音樂請自己準備（有版權，程式不會下載）。影片任何 Windows 能播的格式都可以（MP4、WMV...），音樂最好是 MIDI 檔。YouTube 下載的 MP4 是「分段」格式，Windows 自己讀不完，程式會先把它轉成一般 MP4（暫存檔，用完刪掉）。
 
 音樂給 MP3/M4A/WAV 的話會自動抓旋律：單一乾淨的聲音用 YIN；整首混音（人聲加合成器加鼓）YIN 抓不到，就改成在頻譜上找「泛音加起來最強」的音高（E3 到 D6）。Bad Apple!! 的 BGM 這樣抓出約 900 個音，82% 落在 E♭ 小調音階上；聽起來像主旋律，但不是完美的譜，有 MIDI 檔還是用 MIDI。MIDI 檔取名為 Vocal/Melody 的音軌，前奏和間奏用最高的那個樂器補（見 ModemMusic 的說明）。
+
+### 速度視窗
+
+接通之後，伺服器和客戶端各會跳出一個小視窗，顯示兩個方向每秒傳多少字元：上面是送出，下面是收到，一格一秒，滿格就是線路的極限（V.23 是 120 和 7.5）。它不會搶走鍵盤，掛斷 6 秒後自己關掉，中途用手關掉也不影響通話。不要它就加 `--no-speed`。
+
+收到的是實際數到的；送出的是算出來的，因為數據機收下字之後不會說什麼時候真的送上線路，所以照線路的速度算。在 Mac 上它是一個小的「終端機」視窗（還沒在真的 Mac 上試過）。
 
 ## 音樂區
 

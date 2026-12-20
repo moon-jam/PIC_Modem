@@ -22,6 +22,7 @@ type fakePort struct {
 	buf      []byte
 	lines    []string
 	closed   bool
+	count    int       // characters taken from incoming
 	lineFree time.Time // when the line towards us is free again
 	errors   float64   // share of the characters towards us that come out wrong
 }
@@ -50,6 +51,19 @@ func (p *fakePort) send(s string) {
 	}
 }
 
+func (p *fakePort) received() int {
+	p.lock.Lock()
+	defer p.lock.Unlock()
+	n, now := p.count, time.Now()
+	for _, c := range p.incoming {
+		if c.at.After(now) {
+			break
+		}
+		n++
+	}
+	return n
+}
+
 func (p *fakePort) hangUp() {
 	p.peer.lock.Lock()
 	p.peer.closed = true
@@ -64,6 +78,7 @@ func (p *fakePort) readLine(wait time.Duration) (string, bool) {
 		for len(p.incoming) > 0 && !p.incoming[0].at.After(now) {
 			c := p.incoming[0].c
 			p.incoming = p.incoming[1:]
+			p.count++
 			if c != '\r' && c != '\n' {
 				p.buf = append(p.buf, c)
 			} else if len(p.buf) > 0 {
@@ -94,17 +109,21 @@ func runLoopback(a *args) error {
 	ours, theirs := fakeLine(a.mode)
 	over := make(chan bool)
 	go func() {
-		l := &link{port: ours, mode: a.mode}
+		line, done := a.showSpeed(ours, a.mode, true)
+		l := &link{port: line, mode: a.mode}
 		srv.session(l)
 		l.background = nil
 		l.sayFirmly(seal("Q"))
+		done()
 		ours.hangUp()
 		close(over)
 	}()
 	if a.auto == "" && a.midi == "" { // with --midi: type at it yourself
 		a.auto = "h;1;q"
 	}
-	newClient(theirs, a.mode, a, logLine).run()
+	line, done := a.showSpeed(theirs, a.mode, false)
+	newClient(line, a.mode, a, logLine).run()
+	done()
 	theirs.hangUp()
 	select {
 	case <-over:
