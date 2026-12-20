@@ -26,10 +26,11 @@
     <Compile Include="../Coder.cs" />
     <Compile Include="../ChipSynth.cs" />
     <Compile Include="../Bass.cs" />
+    <Compile Include="../Jukebox.cs" />
     <Compile Include="../Loopback.cs" />
     <Compile Include="../Morph.cs" />
-    <Compile Include="../../app/ModemMusic.cs" />
-    <Compile Include="../../app/ModemMusic.Mac.cs" />
+    <Compile Include="../../../app/ModemMusic.cs" />
+    <Compile Include="../../../app/ModemMusic.Mac.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.IO.Ports" Version="10.0.*" />

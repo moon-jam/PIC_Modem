@@ -25,6 +25,7 @@ namespace ModemBBS
         readonly Voice[] voices = { new Voice(), new Voice(), new Voice(), new Voice { Triangle = true } };
         readonly object gate = new object();
         readonly IDisposable output;
+        double gain = 1;                            // MIDI channel volume (controller 7), one for both channels
 
         public ChipSynth() : this(true) { }
 
@@ -81,6 +82,8 @@ namespace ModemBBS
                     v.Release = -1;
                 } else if (status == 0x80 || status == 0x90) {
                     foreach (Voice x in voices) if (x.Note == note && x.Triangle == bass && x.Release < 0) x.Release = 0;
+                } else if (status == 0xB0 && note == 7) {
+                    gain = vel * vel / (127.0 * 127.0);     // the curve General MIDI synths use
                 } else if (status == 0xB0 && (note == 123 || note == 120)) {
                     foreach (Voice x in voices) x.Note = -1;
                 }
@@ -114,7 +117,7 @@ namespace ModemBBS
                         if (v.Phase >= 1) v.Phase -= Math.Floor(v.Phase);
                         v.Age += dt;
                     }
-                    s *= 0.33;
+                    s *= 0.33 * gain;
                     if (s > 1) s = 1; else if (s < -1) s = -1;
                     buf[i] = (float)(Math.Round(s * 127) / 127);    // 8-bit
                 }
