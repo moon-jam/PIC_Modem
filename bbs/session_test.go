@@ -57,22 +57,30 @@ func (r *recorder) volume() (v int) {
 }
 
 type call struct {
-	t       *testing.T
-	c       *client
-	srv     *server
-	text    []string // what the client was shown
-	synth   *recorder
-	garble  func(string) string
-	scores  []score   // what the synths were opened for
-	line    *fakePort // the client's end
-	printed []string  // on its terminal
-	came    []arrival
+	t        *testing.T
+	c        *client
+	srv      *server
+	text     []string // what the client was shown
+	synth    *recorder
+	garble   func(string) string
+	garbleUp func(string) string // what the client sends
+	scores   []score             // what the synths were opened for
+	line     *fakePort           // the client's end
+	printed  []string            // on its terminal
+	came     []arrival
 }
 
 // the port as the client sees it: lines can be damaged on the way
 type noisyPort struct {
 	port
 	call *call
+}
+
+func (p noisyPort) send(s string) {
+	if p.call.garbleUp != nil {
+		s = p.call.garbleUp(s)
+	}
+	p.port.send(s)
 }
 
 func (p noisyPort) readLine(wait time.Duration) (string, bool) {
@@ -862,4 +870,69 @@ func TestMeter(t *testing.T) {
 	if l, ok := b.readLine(time.Second); !ok || len(l) != 59 || m.sent() != 60 || b.received() != 60 {
 		t.Errorf("in the end: %.0f gone, %d came", m.sent(), b.received())
 	}
+}
+
+// q closes a video at once; what still comes of it is not shown, and the BBS goes on
+func TestStopVideo(t *testing.T) {
+	k := dial(t, &args{midi: "testdata/midi"})
+	k.until(20, k.showed("> "))
+	k.typeLine("1")
+	k.ok(k.until(60, func() bool { return k.c.watching() }), "the video starts")
+	k.text, k.printed = nil, nil
+	began := time.Now()
+	k.c.key('q')
+	k.ok(!k.c.watching() && k.c.video == nil && time.Since(began) < 300*time.Millisecond, "gone after %.0f ms", time.Since(began).Seconds()*1000)
+	k.ok(k.until(8, k.showed(">")), "the server has stopped")
+	k.ok(len(k.printed) == 0, "nothing else on the screen: %q", k.printed)
+	k.typeLine("3 hello")
+	k.ok(k.until(8, k.showed("hello")), "the BBS goes on")
+	k.ok(slices.Contains(k.printed, "hello") && !slices.ContainsFunc(k.printed, func(l string) bool { return strings.Contains(l, "help") }), "printed: %q", k.printed)
+	k.ok(k.until(30, func() bool { return k.c.video != nil && k.c.video.received > 0 }), "the next one comes in the background")
+	k.typeLine("1")
+	k.ok(k.until(60, func() bool { return k.c.watching() }), "and plays")
+	s := k.c.video
+	k.ok(k.until(60, s.done) && s.received == k.srv.plan.frames && s.lost == 0, "to its end: %s", s.summary())
+}
+
+// the line damages the "stop": the client says it again
+func TestStopGetsLost(t *testing.T) {
+	k := dial(t, &args{midi: "testdata/midi", size: "28x21"})
+	k.until(20, k.showed("> "))
+	k.typeLine("1")
+	k.ok(k.until(90, func() bool { return k.c.watching() }), "the video starts")
+	if k.c.video.ending {
+		t.Fatal("the demo is too short")
+	}
+	sent := 0
+	k.garbleUp = func(s string) string {
+		if s == "stop\r" {
+			if sent++; sent == 1 {
+				return "st@p\r"
+			}
+		}
+		return s
+	}
+	k.text, k.printed = nil, nil
+	k.c.key('q')
+	k.ok(k.until(20, k.showed(">")) && sent == 2, "the server stops all the same, told %d times", sent)
+	k.ok(len(k.printed) == 0, "nothing on the screen meanwhile: %q", k.printed)
+}
+
+func TestLeavePassword(t *testing.T) {
+	k := dial(t, &args{midi: "testdata/midi", password: "open sesame"})
+	k.until(20, k.showed("> "))
+	for _, typed := range []string{"", "open"} {
+		k.typeLine("4")
+		k.ok(k.until(10, func() bool { return k.c.secret }), "asks for the password")
+		for _, c := range typed {
+			k.c.key(c)
+		}
+		k.text = nil
+		k.c.key(keyCtrlC)
+		k.ok(k.until(10, k.showed("> ")) && !k.c.secret && len(k.c.input) == 0, "Ctrl+C after %q: the menu's prompt", typed)
+		k.ok(!k.showed("wrong")(), "not taken for a password")
+	}
+	k.text = nil
+	k.typeLine("3 hello")
+	k.ok(k.until(8, k.showed("hello")), "the menu works")
 }

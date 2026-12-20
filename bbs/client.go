@@ -26,6 +26,12 @@ type client struct {
 	lastTalk    time.Time
 	headerAsked time.Time
 	startAt     time.Time // a video whose header is still missing was told to start then
+
+	// after q: the video is gone here at once, but not yet on the line
+	leftover  bool      // its lines may still come, until the next header
+	stopping  bool      // the server has not ended it yet
+	stopAsked time.Time // when it was last told to
+	prompt    int       // the server's prompts that came unseen (1), or that we showed ahead (-1)
 }
 
 // messages go to the console (not over a full screen) and, with --log, to a file
@@ -141,6 +147,45 @@ func (c *client) finishVideo() {
 	c.video = c.next // what came in the background meanwhile
 	c.next = nil
 	logf("%s", s)
+	if c.prompt == 1 { // the server's came while the picture was up
+		fmt.Print("> ")
+	}
+	c.prompt = 0
+}
+
+// q: away with the video, whatever the server still sends of it
+func (c *client) stopVideo() {
+	c.leftover = true
+	if !c.video.ending {
+		c.stopping, c.stopAsked = true, time.Now()
+		c.up.sendNow("stop")
+	}
+	if c.prompt == 1 {
+		c.finishVideo()
+		return
+	}
+	c.prompt = 1
+	c.finishVideo()
+	c.prompt = -1
+}
+
+// A line of a video that was stopped here. The server may not have understood: then it is told
+// again.
+func (c *client) leftoverLine(body string) bool {
+	if !c.leftover {
+		return false
+	}
+	if !c.stopping {
+		// between two videos only lines that are sent again come. "Go" belongs to the next one,
+		// whose header got lost.
+		c.leftover = body[0] != 'G'
+		return c.leftover
+	}
+	if time.Since(c.stopAsked) > c.mode.patience() {
+		c.stopAsked = time.Now()
+		c.up.send("stop")
+	}
+	return true
 }
 
 func (c *client) talk() (hangUp bool) {
@@ -250,7 +295,18 @@ func (c *client) receive(l string) bool {
 			}
 			c.closeMusic() // the server's prompt: the closing line got lost
 		}
-		if !c.watching() {
+		isPrompt := strings.TrimSpace(l) == ">"
+		switch {
+		case c.watching():
+			if isPrompt {
+				c.prompt = 1
+			}
+		case c.stopping && !isPrompt: // line noise: the server says nothing before it has stopped
+			c.log("| " + l)
+		case isPrompt && c.prompt == -1: // it is there already
+			c.stopping, c.prompt = false, 0
+		default:
+			c.stopping, c.prompt = false, 0
 			c.print(l)
 		}
 		return false
@@ -312,6 +368,7 @@ func (c *client) receive(l string) bool {
 		if was != nil && !was.started && was.header == body && was.received == 0 {
 			return false // the line's second copy
 		}
+		c.leftover, c.stopping = false, false
 		s := newScreen(c.synth, c.mode, c.log, c.again)
 		if c.watching() { // one is playing: collect the next beside it
 			if c.next != nil {
@@ -330,10 +387,14 @@ func (c *client) receive(l string) bool {
 			c.startAt = time.Time{}
 		}
 	case 'E':
+		c.stopping = false
 		if c.video != nil {
 			c.video.end()
 		}
 	default:
+		if c.leftoverLine(body) {
+			return false
+		}
 		if c.next != nil { // the one being collected
 			c.next.line(body)
 		} else if c.video != nil {
@@ -368,7 +429,7 @@ func (c *client) print(l string) {
 	c.log("| " + l)
 }
 
-// type a line, Enter sends it; q during a video sends stop
+// type a line, Enter sends it; q during a video stops it
 func (c *client) key(k rune) {
 	switch {
 	case c.music != nil:
@@ -377,9 +438,8 @@ func (c *client) key(k rune) {
 			c.closeMusic()
 		}
 	case c.watching():
-		if (k == 'q' || k == keyCtrlC) && !c.video.stopping {
-			c.up.sendNow("stop")
-			c.video.stopping = true
+		if k == 'q' || k == keyCtrlC {
+			c.stopVideo()
 		} else {
 			c.video.key(k)
 		}

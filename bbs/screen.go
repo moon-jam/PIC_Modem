@@ -40,7 +40,6 @@ type screen struct {
 
 	ending   bool // the server has sent everything; lines may still be asked for
 	ended    bool
-	stopping bool // the user pressed q
 	waiting  bool // for the line
 	started  bool // "go" came: playing (before that it only collects)
 	draws    bool
@@ -67,7 +66,7 @@ func (s *screen) end() {
 		return
 	}
 	s.ending = true
-	if s.stopping || s.player == nil {
+	if s.player == nil {
 		s.finish()
 		return
 	}

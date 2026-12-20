@@ -350,7 +350,8 @@ func (srv *server) session(m *link) {
 		case strings.HasPrefix(low, "echo"):
 			m.say(strings.TrimSpace(cmd[4:]))
 		case srv.shell && (low == "4" || low == "shell" || low == "cmd"):
-			if !login(m, srv.password) || !runShell(m, m.mode.cps) {
+			in, stay := login(m, srv.password)
+			if !stay || in && !runShell(m, m.mode.cps) {
 				return
 			}
 		case low == "5" || low == "music" || low == "midi":
@@ -366,7 +367,9 @@ func (srv *server) session(m *link) {
 		case low == "q" || low == "quit" || low == "bye":
 			m.say("Bye")
 			return
-		case cmd != "":
+		case low == "stop": // the video was over when it came
+			continue
+		case cmd != "" && !isCtrlC(cmd):
 			m.say("? type h for help")
 		}
 		if !m.say("> ") {
@@ -375,30 +378,36 @@ func (srv *server) session(m *link) {
 	}
 }
 
-// three tries; false ends the call
-func login(m *link, password string) bool {
+func isCtrlC(l string) bool { return strings.TrimSpace(l) == "^C" }
+
+// Three tries. Ctrl+C goes back to the menu; stay false ends the call.
+func login(m *link, password string) (in, stay bool) {
 	want := sha256.Sum256([]byte(password))
 	for i := 0; i < 3; i++ {
 		if !m.say("password: ") {
-			return false
+			return false, false
 		}
 		l, ok := "", false
 		for t := 0; t < 200 && !ok && !stopped.Load(); t++ {
 			l, ok = m.readLine(300 * time.Millisecond)
 		}
 		if !ok || strings.HasPrefix(l, noCarrier) {
-			return false
+			return false, false
+		}
+		if isCtrlC(l) {
+			logf("Shell: back to the menu")
+			return false, true
 		}
 		if got := sha256.Sum256([]byte(strings.TrimSpace(l))); subtle.ConstantTimeCompare(got[:], want[:]) == 1 {
-			return true
+			return true, true
 		}
 		logf("Shell: wrong password")
 		sleepMs(2000)
 		if !m.say("wrong password") {
-			return false
+			return false, false
 		}
 	}
 	logf("Shell: three wrong passwords, hanging up")
 	m.say("goodbye")
-	return false
+	return false, false
 }
