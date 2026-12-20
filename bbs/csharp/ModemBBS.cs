@@ -4,6 +4,7 @@
 //   ModemBBS server --port COM13 [--video badapple.mp4] [--music badapple.mid] [--size 28x21 | --max-wait s]
 //   ModemBBS client --port COM15 [--auto "1"] [--log file] [--gm]   --gm: General MIDI, not 8-bit
 //          [--shell --password <pw>]    menu item 4: a command prompt on this computer
+//          [--midi folder]              menu item 5: its MIDI files, to play on the client (Jukebox.cs)
 //   ModemBBS shell                     try the shell session here, no modem
 //   ModemBBS plan  [--video file] [--music file] [--max-wait 180]   what would be sent, per quality
 //   ModemBBS play  [--video file] [--music file] [--max-wait 180]   watch it here, no modem
@@ -20,6 +21,7 @@
 //   ~W  frames: first frame number (3 symbols), sequence (1), key flag and count (1), code
 //   ~M  notes: sequence (1), fresh-start flag and count (1), first start in 10 ms (4), code
 //   ~E  end of the video    ~Q  the server hangs up
+//   ~J ~L ~S ~N ~F ~X ~K  the music section, see Jukebox.cs
 // A frame is a 1-bit picture, row by row, white = 1; frames share a line until its code is about
 // 60 bytes. 5 frames a second are sent; the client makes one in between each pair (Morph.cs).
 // The code is an adaptive arithmetic code with context models (see Coder.cs): each pixel is
@@ -41,7 +43,7 @@ namespace ModemBBS
 {
     class Args
     {
-        public string Cmd, Port, Video, Music, Auto, Log, Init, Password, Out;
+        public string Cmd, Port, Video, Music, Midi, Auto, Log, Init, Password, Out;
         public bool Shell;
         public double MaxWait = 1200;               // with --max-wait: the biggest size whose buffer fits
         public bool ByWait;
@@ -58,6 +60,8 @@ namespace ModemBBS
                     case "--port": Port = a[++i]; break;
                     case "--video": Video = a[++i]; break;
                     case "--music": Music = a[++i]; break;
+                    case "--midi": Midi = a[++i]; break;
+                    case "--vol": Jukebox.Volume = Math.Clamp(int.Parse(a[++i]), 0, 100); break;
                     case "--auto": Auto = a[++i]; break;
                     case "--log": Log = a[++i]; break;
                     case "--init": Init = a[++i]; break;
@@ -103,7 +107,8 @@ namespace ModemBBS
                 }
                 Console.WriteLine("ModemBBS server --port COM13 [--video badapple.mp4] [--music badapple.mid] [--size 28x21 | --max-wait s]");
                 Console.WriteLine("                [--shell --password <pw>]   (or set MODEMBBS_PASSWORD)");
-                Console.WriteLine("ModemBBS client --port COM15");
+                Console.WriteLine("                [--midi folder]             MIDI files for the music section (default: the folder midi)");
+                Console.WriteLine("ModemBBS client --port COM15 [--vol 0..100]");
                 Console.WriteLine("ModemBBS plan|play [--video file] [--music file] [--max-wait 180]");
                 Console.WriteLine("ModemBBS ports      the serial ports (on a Mac: /dev/cu.usbserial-...)");
                 return 2;
@@ -129,24 +134,29 @@ namespace ModemBBS
             string src = a.Music ?? a.Video;
             if (src == null) return new List<Note>();
             try {
-                List<Note> n = ModemMusic.Program.LoadNotes(src, out prog);
                 string ext = Path.GetExtension(src).ToLowerInvariant();
-                if (ext == ".mid" || ext == ".midi") {
-                    List<Note> bass = Bass.Line(src, n.Count > 0 ? n[0].Ch : -1);
-
-                    n = n.Select(q => { q.Ch = 0; return q; }).Concat(bass).OrderBy(q => q.Start).ToList();
-                    // --trim-intro: start at the first note (drop a drums-only or silent opening)
-                    if (a.TrimIntro && n.Count > 0 && n[0].Start > 0.05) {
-                        double lead = n[0].Start;
-                        Ui.Log(string.Format("Music starts at its first note ({0:F1} s earlier than in the file)", lead));
-                        n = n.Select(q => { q.Start -= lead; return q; }).ToList();
-                    }
-                }
+                List<Note> n = ext == ".mid" || ext == ".midi" ? MidiNotes(src, a.TrimIntro, out prog)
+                                                               : ModemMusic.Program.LoadNotes(src, out prog);
                 return n.Where(q => clip == null || q.Start < clip.Length).ToList();
             } catch (Exception e) {
                 Ui.Log("No sound: " + e.Message);
                 return new List<Note>();
             }
+        }
+
+        // a MIDI file's tune (channel 0) and bass (channel 1), in time order
+        public static List<Note> MidiNotes(string src, bool trimIntro, out int prog)
+        {
+            List<Note> n = ModemMusic.Program.LoadNotes(src, out prog);
+            List<Note> bass = Bass.Line(src, n.Count > 0 ? n[0].Ch : -1);
+            n = n.Select(q => { q.Ch = 0; return q; }).Concat(bass).OrderBy(q => q.Start).ToList();
+            // --trim-intro: start at the first note (drop a drums-only or silent opening)
+            if (trimIntro && n.Count > 0 && n[0].Start > 0.05) {
+                double lead = n[0].Start;
+                Ui.Log(string.Format("Music starts at its first note ({0:F1} s earlier than in the file)", lead));
+                n = n.Select(q => { q.Start -= lead; return q; }).ToList();
+            }
+            return n;
         }
 
         public static Plan Prepare(Args a, double cps)
@@ -311,6 +321,33 @@ namespace ModemBBS
         }
     }
 
+    // Notes as lines for the client: up to 32 notes or 4 s a line, the models starting over every
+    // 8 lines. The video's notes are ~M lines, the music section's ~N lines.
+    class NoteLine
+    {
+        public double Start, Last;                  // when its first and last note start
+        public int Count;
+        public string Text;
+
+        public static List<NoteLine> Make(List<Note> notes, char type)
+        {
+            List<NoteLine> r = new List<NoteLine>();
+            NoteModel nm = new NoteModel();
+            List<Note> sorted = notes.Where(q => q.Start >= 0).OrderBy(q => q.Start).ToList();
+            for (int i = 0; i < sorted.Count; ) {
+                int n = 1;
+                while (n < 32 && i + n < sorted.Count && sorted[i + n].Start - sorted[i].Start < 4) n++;
+                int t0 = (int)Math.Round(sorted[i].Start * 100);
+                bool key = r.Count % 8 == 0;
+                string body = type + "" + Wire.A[r.Count & 63] + Wire.A[(key ? 32 : 0) | (n - 1)] + Wire.Num(t0, 4) +
+                              nm.Encode(sorted.GetRange(i, n), t0, key);
+                r.Add(new NoteLine { Start = sorted[i].Start, Last = sorted[i + n - 1].Start, Count = n, Text = "~" + Wire.Seal(body) });
+                i += n;
+            }
+            return r;
+        }
+    }
+
     // What gets sent for one clip at one picture size: all lines in time order.
     class Plan
     {
@@ -391,20 +428,9 @@ namespace ModemBBS
                 p.Frames += n;
                 k += n;
             }
-            // music: up to 32 notes or 4 s a line, the models starting over every 8 lines
-            NoteModel nm = new NoteModel();
-            List<Note> sorted = notes.Where(q => q.Start >= 0).OrderBy(q => q.Start).ToList();
-            int nseq = 0;
-            for (int i = 0; i < sorted.Count; ) {
-                int n = 1;
-                while (n < 32 && i + n < sorted.Count && sorted[i + n].Start - sorted[i].Start < 4) n++;
-                int t0 = (int)Math.Round(sorted[i].Start * 100);
-                bool key = nseq % 8 == 0;
-                string body = "M" + Wire.A[nseq++ & 63] + Wire.A[(key ? 32 : 0) | (n - 1)] + Wire.Num(t0, 4) +
-                              nm.Encode(sorted.GetRange(i, n), t0, key);
-                p.Lines.Add(new KeyValuePair<double, string>(sorted[i].Start, "~" + Wire.Seal(body)));
-                p.Notes += n;
-                i += n;
+            foreach (NoteLine l in NoteLine.Make(notes, 'M')) {
+                p.Lines.Add(new KeyValuePair<double, string>(l.Start, l.Text));
+                p.Notes += l.Count;
             }
             p.Lines = p.Lines.OrderBy(q => q.Key).ToList();    // stable: frames before notes at a tie
 
@@ -549,13 +575,14 @@ namespace ModemBBS
             if (a.Shell && string.IsNullOrEmpty(a.Password))
                 throw new Exception("--shell needs --password <pw> (or MODEMBBS_PASSWORD): anyone who calls could use it");
             if (a.Shell) Ui.Log("Shell is on: callers with the password get a command prompt as " + Environment.UserName);
+            Library lib = new Library(a);
             Plan plan = Program.Prepare(a, Cps);
             while (!Ui.Stop) {
                 Modem m = Server.Answer(a.Port, a.Init);
                 if (m == null) break;
                 Link link = new Link(m);
                 try {
-                    Session(link, plan, a);
+                    Session(link, plan, a, lib);
                 } finally {
                     Ui.Stop = false;
                     link.Background = null;
@@ -569,21 +596,23 @@ namespace ModemBBS
             return 0;
         }
 
-        static string[] Menu(Args a, Showing video)
+        static string[] Menu(Args a, Showing video, Library lib)
         {
             string have = video.Sent >= video.Count ? "ready" : string.Format("{0:F0}% buffered", 100 * video.Share);
             List<string> l = new List<string> { "PIC MODEM BBS  V.21 300 bit/s", "1 Bad Apple!! (video, sound) " + have, "2 time   3 echo <text>" };
             if (a.Shell) l.Add("4 shell on this computer");
+            int songs = lib.Scan().Count;
+            if (songs > 0) l.Add("5 music (" + songs + " MIDI song" + (songs == 1 ? ")" : "s)"));
             l.Add("h help   q hang up");
             return l.ToArray();
         }
 
-        internal static void Session(Link m, Plan plan, Args a)
+        internal static void Session(Link m, Plan plan, Args a, Library lib)
         {
             Ui.Log("Caller connected; sending the video in the background");
             Showing video = new Showing(plan);
             m.Background = video;
-            foreach (string s in Menu(a, video)) if (!m.Say(s)) return;
+            foreach (string s in Menu(a, video, lib)) if (!m.Say(s)) return;
             if (!m.Say("> ")) return;
             while (!Ui.Stop) {
                 string l = m.ReadLine(300);
@@ -604,8 +633,11 @@ namespace ModemBBS
                 else if (a.Shell && (low == "4" || low == "shell" || low == "cmd")) {
                     if (!Login(m, a.Password)) return;
                     if (!Shell.Run(m)) return;
+                } else if (low == "5" || low == "music" || low == "midi") {
+                    if (lib.Scan().Count == 0) m.Say("No MIDI files on this server");
+                    else if (!MusicServer.Run(m, lib)) return;
                 } else if (low == "h" || low == "help" || low == "?")
-                    foreach (string s in Menu(a, video)) m.Say(s);
+                    foreach (string s in Menu(a, video, lib)) m.Say(s);
                 else if (low == "q" || low == "quit" || low == "bye") {
                     m.Say("Bye");
                     return;
@@ -645,7 +677,7 @@ namespace ModemBBS
             if (a.Port == null) throw new Exception("--port COMn (the PIC modem)");
             TextWriter log = a.Log != null ? new StreamWriter(a.Log, false) { AutoFlush = true } : null;
             Action<string> logl = s => { if (log != null) lock (log) log.WriteLine(DateTime.Now.ToString("HH:mm:ss ") + s); };
-            Ui.LogSink = s => { Console.WriteLine(s); logl(s); };
+            Ui.LogSink = s => { if (!Jukebox.OnScreen) Console.WriteLine(s); logl(s); };
             Ui.StatusSink = s => logl(s);
             Terminal.EnableAnsi();
             using (Modem m = new Modem(a.Port)) {
@@ -671,8 +703,21 @@ namespace ModemBBS
             return 0;
         }
 
+        static Jukebox music;                       // the music section, while it is open
+
+        static void CloseMusic()
+        {
+            if (music != null) music.Dispose();
+            music = null;
+        }
+
         // true when we have to hang up ourselves
         internal static bool Session(IPort m, Queue<string> auto, Action<string> log)
+        {
+            try { return Talk(m, auto, log); } finally { CloseMusic(); }     // puts the terminal back
+        }
+
+        static bool Talk(IPort m, Queue<string> auto, Action<string> log)
         {
             StringBuilder input = new StringBuilder();
             Screen video = null, next = null;
@@ -684,12 +729,22 @@ namespace ModemBBS
                 string l = m.ReadLine(playing ? 2 : 30);
                 if (l != null) {
                     if (l[0] != '~') idle.Restart();       // background video doesn't count as talk
-                    if (l.StartsWith("NO CARRIER")) { Ui.Log("Line dropped"); return false; }
+                    if (l.StartsWith("NO CARRIER")) { CloseMusic(); Ui.Log("Line dropped"); return false; }
+                    // the server's prompt while the music screen is up: the closing line got lost
+                    if (music != null && l.Trim() == ">") CloseMusic();
                     if (l[0] == '~') {
                         string body = Wire.Open(l.Substring(1));
                         if (body == null) {
                             if (video != null) video.Bad();
+                            if (music != null) music.Bad();
+                        } else if ("JLSNFXK".IndexOf(body[0]) >= 0) {
+                            if (body[0] == 'J') {
+                                if (music == null) music = new Jukebox(body, s => m.Send(s + "\r"), log, Sound.Make);
+                            } else if (music != null) {
+                                if (!music.Line(body)) CloseMusic();
+                            } else if (body[0] == 'X') Console.WriteLine(body.Substring(1));
                         } else if (body[0] == 'Q') {
+                            CloseMusic();
                             if (video != null && video.Started) { video.Ended(); Finish(ref video, log); }
                             else if (video != null) { video.Dispose(); video = null; }
                             if (next != null) { next.Dispose(); next = null; }
@@ -711,6 +766,8 @@ namespace ModemBBS
                             Screen to = next ?? video;      // the one being collected
                             if (to != null) to.Line(body, false);
                         }
+                    } else if (music != null) {
+                        log("| " + l);                      // line noise: not for the music screen
                     } else if (video == null || !video.Started) {
                         // a line ending in a space is a prompt: the cursor stays after it
                         if (l.Length > 1 && l.EndsWith(" ")) Console.Write(l);
@@ -728,12 +785,16 @@ namespace ModemBBS
                         next = null;
                     }
                 }
+                if (music != null) music.Tick();
                 // keys: type a line, Enter sends it; q during a video sends stop
                 while (interactive && Console.KeyAvailable) {
                     ConsoleKeyInfo k = Console.ReadKey(true);
                     bool ctrlC = k.Key == ConsoleKey.C && (k.Modifiers & ConsoleModifiers.Control) != 0;
                     if (k.KeyChar == '\x1d') return true;      // Ctrl+]: hang up, as in telnet
-                    if (video != null && video.Started) {
+                    if (music != null) {
+                        music.Key(k);
+                        if (music.Closed) CloseMusic();
+                    } else if (video != null && video.Started) {
                         if ((k.KeyChar == 'q' || ctrlC) && !video.Stopping) { m.Send("stop\r"); video.Stopping = true; }
                     } else if (ctrlC) {
                         Console.WriteLine("^C");
@@ -754,10 +815,12 @@ namespace ModemBBS
                     }
                 }
                 // scripted commands (--auto "1;2"): one each time the line has been quiet for 3 s
+                if (music != null && !music.Idle) idle.Restart();       // let the song end first
                 if ((video == null || !video.Started) && auto.Count > 0 && idle.ElapsedMilliseconds > 3000) {
                     string c = auto.Dequeue();
                     Ui.Log("> " + c);
-                    m.Send(c + "\r");
+                    if (music == null) m.Send(c + "\r");
+                    else { music.Command(c); if (music.Closed) CloseMusic(); }
                     idle.Restart();
                 }
             }

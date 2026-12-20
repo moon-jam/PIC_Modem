@@ -1,6 +1,7 @@
 // A test without modems: the real server and client sessions talking through a simulated
 // 300 bit/s line (30 characters a second each way, as V.21 carries them).
-//   ModemBBS loopback [--video file] [--music file] [--size 16x12] [--auto "h;1"] [--log file]
+//   ModemBBS loopback [--video file] [--music file] [--midi folder] [--size 16x12] [--auto "h;1"] [--log file]
+// With --midi and no --auto it runs no script: type at it yourself.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -57,21 +58,23 @@ namespace ModemBBS
     {
         public static int Run(Args a)
         {
+            Library lib = new Library(a);
             Plan plan = Program.Prepare(a, BbsServer.Cps);
+            Terminal.EnableAnsi();
             FakePort server = new FakePort(), client = new FakePort();
             server.Peer = client; client.Peer = server;
             TextWriter log = a.Log != null ? new StreamWriter(a.Log, false) { AutoFlush = true } : null;
             Action<string> logl = s => { if (log != null) lock (log) log.WriteLine(DateTime.Now.ToString("HH:mm:ss ") + s); };
-            Ui.LogSink = s => { Console.WriteLine(s); logl(s); };
+            Ui.LogSink = s => { if (!Jukebox.OnScreen) Console.WriteLine(s); logl(s); };
             Ui.StatusSink = s => logl(s);
             Thread t = new Thread(() => {
                 Link link = new Link(server);
-                try { BbsServer.Session(link, plan, a); }
+                try { BbsServer.Session(link, plan, a, lib); }
                 finally { link.Background = null; link.Say("~" + Wire.Seal("Q")); server.Closed = true; }
             });
             t.IsBackground = true;
             t.Start();
-            Queue<string> auto = new Queue<string>((a.Auto ?? "h;1;q").Split(';').Where(s => s.Length > 0));
+            Queue<string> auto = new Queue<string>((a.Auto ?? (a.Midi != null ? "" : "h;1;q")).Split(';').Where(s => s.Length > 0));
             BbsClient.Session(client, auto, logl);
             t.Join(5000);
             if (log != null) log.Dispose();
