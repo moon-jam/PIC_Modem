@@ -6,6 +6,8 @@
 
 #pragma config OSC = HSPLL, FCMEN = OFF, IESO = OFF, PWRT = ON, WDT = OFF
 #pragma config PBADEN = OFF, CCP2MX = PORTC, MCLRE = ON, LVP = OFF, XINST = OFF
+/* 40 MHz needs 4.2 V: stay in reset below 4.3 V, so a slow or dipping supply cannot hang it */
+#pragma config BOREN = SBORDIS, BORV = 1
 
 #define SEC        BAUD             /* ticks per second */
 #define GUARD      SEC              /* silence around +++ */
